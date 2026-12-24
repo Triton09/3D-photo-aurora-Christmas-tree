@@ -12,6 +12,7 @@
   <meta property="og:title" content="星尘极光圣诞树 · 3D 粒子圣诞树在线制作" />
   <meta property="og:description" content="把你的照片挂进 3D 冰蓝粒子圣诞树，支持手势交互与 27 秒纯净 MP4 视频导出。" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23051324'/%3E%3Cpath d='M32 6 L36.5 27.5 L58 32 L36.5 36.5 L32 58 L27.5 36.5 L6 32 L27.5 27.5 Z' fill='%23ffcf66'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="preload" as="audio" href="https://triton09.github.io/3D-photo-aurora-Christmas-tree/audio/christmas_back_home.mp3" crossorigin="anonymous" />
   <style>
     :root {
       --bg-deep: #02050d;
@@ -152,56 +153,60 @@
       -webkit-backdrop-filter: blur(10px);
     }
 
-    /* Soft Synced Lyric Caption floating gently above Merry Christmas */
-    .stage-lyric {
+    /* Audio Sync Start Overlay (ONLY shown when browser blocks unmuted autoplay, ensures 0ms audio/video sync!) */
+    .audio-gate {
       position: fixed;
-      left: 50%;
-      bottom: 144px;
-      transform: translateX(-50%) translateY(6px);
-      z-index: 8;
-      pointer-events: none;
-      text-align: center;
-      max-width: min(86vw, 680px);
-      padding: 4px 14px;
+      inset: 0;
+      z-index: 75;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: radial-gradient(circle at 50% 48%, rgba(8, 28, 46, 0.36), rgba(2, 6, 14, 0.56));
+      cursor: pointer;
+    }
+
+    .audio-gate.visible { display: flex; }
+
+    .audio-gate-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 26px;
       border-radius: 999px;
-      background: rgba(4, 12, 24, 0.34);
-      border: 1px solid rgba(255, 224, 150, 0.16);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      font-family: "Georgia", "Palatino Linotype", "PingFang SC", serif;
-      font-style: italic;
-      font-size: clamp(12.5px, 1.55vw, 15.5px);
-      letter-spacing: 0.04em;
-      color: rgba(255, 244, 214, 0.90);
-      text-shadow: 0 0 12px rgba(255, 207, 102, 0.48), 0 1px 6px rgba(0, 0, 0, 0.8);
-      opacity: 0;
-      transition: opacity 0.55s ease, transform 0.55s ease;
+      border: 1px solid rgba(255, 214, 128, 0.72);
+      background: linear-gradient(135deg, rgba(14, 42, 66, 0.86), rgba(34, 28, 14, 0.84));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: var(--gold-bright);
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.52), 0 0 28px rgba(255, 207, 102, 0.28);
+      cursor: pointer;
+      animation: gatePulse 2.2s ease-in-out infinite;
     }
 
-    .stage-lyric.visible {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
+    @keyframes gatePulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 12px 36px rgba(0,0,0,0.52), 0 0 24px rgba(255,207,102,0.26); }
+      50% { transform: scale(1.03); box-shadow: 0 14px 40px rgba(0,0,0,0.56), 0 0 36px rgba(170,255,255,0.38); }
     }
 
-    .stage-lyric.hidden-mode {
-      opacity: 0 !important;
-      transform: translateX(-50%) translateY(8px) !important;
+    .audio-gate-mute {
+      border: none;
+      background: transparent;
+      color: rgba(200, 224, 240, 0.68);
+      font-size: 12px;
+      padding: 4px 10px;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
 
-    body.mobile-edition .stage-lyric {
-      bottom: calc(136px + env(safe-area-inset-bottom, 0px));
-      font-size: 12.5px;
-      max-width: 90vw;
-    }
+    .audio-gate-mute:hover { color: #fff; }
 
-    body.share-mode .stage-lyric {
-      bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
-    }
-
-    body.recording-video .stage-lyric {
-      opacity: 0 !important;
-      pointer-events: none !important;
-    }
+    body.recording-video .audio-gate { display: none !important; }
 
     /* Cinematic Cursive Caption at Lower Front of Tree (matching reference reveal!) */
     .stage-script {
@@ -520,8 +525,15 @@
       gap: 6px;
     }
 
+    .fps-pills {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
     .ratio-pills .theme-pill,
-    .quality-pills .theme-pill {
+    .quality-pills .theme-pill,
+    .fps-pills .theme-pill {
       padding: 7px 4px;
       display: flex;
       flex-direction: column;
@@ -1677,8 +1689,7 @@
   <script id="aurora-preset-data" type="application/json">{
     "title": "Merry Christmas",
     "auroraTheme": "ice",
-    "musicTrack": "jingle_bells",
-    "showLyrics": true,
+    "musicTrack": "christmas_back_home",
     "shareMode": false,
     "embeddedPhotos": null,
     "embeddedMusic": null,
@@ -1689,8 +1700,11 @@
   <canvas id="fx-canvas"></canvas>
   <div id="hand-cursor"></div>
 
-  <!-- Soft Synced Lyric Caption -->
-  <div class="stage-lyric" id="stage-lyric"></div>
+  <!-- Synced Entry Overlay (auto-hidden when browser allows direct autoplay; shown if autoplay is blocked so audio & 14s intro stay 100% in sync!) -->
+  <div class="audio-gate" id="audio-gate">
+    <button class="audio-gate-btn" id="btn-audio-gate-start">♪ 轻触开启 · 极光圣诞树与音乐</button>
+    <button class="audio-gate-mute" id="btn-audio-gate-mute">静音观看</button>
+  </div>
 
   <!-- Stage Script Reveal (fades in at finale of intro choreography, hides during expanded vortex/photo focus) -->
   <div class="stage-script" id="stage-script">
@@ -1703,7 +1717,7 @@
         <span class="flake">❄</span>
         <span>星尘极光圣诞树 · AURORA NOËL</span>
       </div>
-      <div class="edition-chip" id="music-now-chip">🎵 Jingle Bells（圣诞铃铛版）</div>
+      <div class="edition-chip" id="music-now-chip">🎵 Christmas Back Home（真人演唱）</div>
     </div>
 
     <div class="top-right">
@@ -1896,7 +1910,7 @@
     </div>
   </aside>
 
-  <!-- Drawer 2: 6-Song Open-Source Studio Christmas Music Radio + Local MP3 -->
+  <!-- Drawer 2: 3-Song Open-Source Studio Christmas Music Radio + Local MP3 -->
   <aside class="drawer" id="drawer-music" aria-label="音乐选曲">
     <div class="sheet-handle"></div>
     <div class="drawer-header">
@@ -1905,10 +1919,9 @@
     </div>
     <div class="drawer-body">
       <p class="drawer-note">
-        内置 6 首经核验的 <strong>Public Domain / CC BY 3.0</strong> 真实录音棚圣诞曲目（含真人男声演唱、天使合唱、经典铃铛与电影钢琴，支持同步歌词），也可导入本地 MP3。
+        精选 3 首经核验的 <strong>Public Domain / CC BY 3.0</strong> 真实录音棚圣诞曲目（默认真人男声演唱），也可导入本地 MP3。
       </p>
       <div class="music-list" id="music-list"></div>
-      <button class="btn-secondary" id="btn-toggle-lyrics">✨ 画面同步歌词：已开启</button>
       <div class="divider"></div>
       <input type="file" id="music-file-input" accept="audio/*" hidden />
       <button class="btn-secondary" id="btn-upload-music">🎵 导入本地原版 MP3 / 音频文件</button>
@@ -1982,10 +1995,10 @@
         </div>
       </div>
 
-      <!-- Pane A: 27s Pure Video MP4 (Default for Xiaohongshu Web Tool!) -->
+      <!-- Pane A: 27s Pure High-Quality Offline-Rendered MP4 -->
       <div class="export-pane active" id="pane-export-mp4">
         <p class="drawer-note">
-          <strong>纯净无框视频（约 27 秒）：</strong>自动录制完整 <strong>14 秒粒子建树入场 + 13 秒 360° 完整旋转</strong>展示全部自定义照片，同步保留底部金色文字与当前背景音乐，画面不含任何操作按钮。
+          <strong>高清无卡顿导出（27 秒）：</strong>采用<strong>离屏逐帧精准渲染 + 高码率 H.264 High Profile 编码</strong>，哪怕 1080p/4K 60fps 也绝不掉帧卡顿；完整保留 14s 入场、13s 360° 展示、底部金色文字与音画严丝合缝的配乐。
         </p>
         <div class="form-group" id="mp4-ratio-group">
           <span class="form-label">画面比例</span>
@@ -1999,17 +2012,24 @@
         <div class="form-group" id="mp4-quality-group">
           <span class="form-label">视频清晰度（360p ~ 4K）</span>
           <div class="quality-pills" id="mp4-quality-pills">
-            <button class="theme-pill" data-quality="360p"><span>360p</span><span class="pill-sub">极速轻量</span></button>
+            <button class="theme-pill" data-quality="360p"><span>360p</span><span class="pill-sub">轻量</span></button>
             <button class="theme-pill" data-quality="480p"><span>480p</span><span class="pill-sub">标清</span></button>
-            <button class="theme-pill active" data-quality="720p"><span>720p</span><span class="pill-sub">高清推荐</span></button>
-            <button class="theme-pill" data-quality="1080p"><span>1080p</span><span class="pill-sub">全高清</span></button>
+            <button class="theme-pill" data-quality="720p"><span>720p</span><span class="pill-sub">高清</span></button>
+            <button class="theme-pill active" data-quality="1080p"><span>1080p</span><span class="pill-sub">分享推荐</span></button>
             <button class="theme-pill" data-quality="2K"><span>2K</span><span class="pill-sub">1440p</span></button>
             <button class="theme-pill" data-quality="4K"><span>4K</span><span class="pill-sub">2160p</span></button>
           </div>
         </div>
-        <div class="codec-badge" id="mp4-codec-badge">正在检测浏览器视频编码能力…</div>
+        <div class="form-group" id="mp4-fps-group">
+          <span class="form-label">导出帧率</span>
+          <div class="fps-pills" id="mp4-fps-pills">
+            <button class="theme-pill active" data-fps="60"><span>60 FPS</span><span class="pill-sub">极速丝滑</span></button>
+            <button class="theme-pill" data-fps="30"><span>30 FPS</span><span class="pill-sub">标准体积</span></button>
+          </div>
+        </div>
+        <div class="codec-badge" id="mp4-codec-badge">正在检测浏览器高清视频编码引擎…</div>
         <p class="drawer-note">
-          提示：导出为 1:1 实时录制（约需等待 27 秒），录制期间请保持在当前页面不要切后台，完成后自动保存视频。
+          提示：逐帧高清渲染不依赖实时速度，高画质或 4K 耗时略长但成片零掉帧；导出期间请保持页面在前台。
         </p>
       </div>
 
@@ -2117,6 +2137,16 @@
   </div>
 
   <div class="toast" id="toast"></div>
+
+  <script id="mp4-muxer-inline">
+/**
+ * Minified by jsDelivr using Terser v5.39.0.
+ * Original file: /npm/mp4-muxer@5.1.3/build/mp4-muxer.js
+ *
+ * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files
+ */
+"use strict";var Mp4Muxer=(()=>{var e=Object.defineProperty,t=Object.getOwnPropertyDescriptor,i=Object.getOwnPropertyNames,s=Object.prototype.hasOwnProperty,a=(e,t,i)=>{if(!t.has(e))throw TypeError("Cannot "+i)},r=(e,t,i)=>(a(e,t,"read from private field"),i?i.call(e):t.get(e)),n=(e,t,i)=>{if(t.has(e))throw TypeError("Cannot add the same private member more than once");t instanceof WeakSet?t.add(e):t.set(e,i)},o=(e,t,i,s)=>(a(e,t,"write to private field"),s?s.call(e,i):t.set(e,i),i),h=(e,t,i)=>(a(e,t,"access private method"),i),l={};((t,i)=>{for(var s in i)e(t,s,{get:i[s],enumerable:!0})})(l,{ArrayBufferTarget:()=>xe,FileSystemWritableFileStreamTarget:()=>Ee,Muxer:()=>Ut,StreamTarget:()=>ze});var d,f,u,m,p,c,w,g,y=new Uint8Array(8),b=new DataView(y.buffer),k=e=>[(e%256+256)%256],T=e=>(b.setUint16(0,e,!1),[y[0],y[1]]),v=e=>(b.setUint32(0,e,!1),[y[1],y[2],y[3]]),C=e=>(b.setUint32(0,e,!1),[y[0],y[1],y[2],y[3]]),S=e=>(b.setUint32(0,Math.floor(e/2**32),!1),b.setUint32(4,e,!1),[y[0],y[1],y[2],y[3],y[4],y[5],y[6],y[7]]),x=e=>(b.setInt16(0,256*e,!1),[y[0],y[1]]),z=e=>(b.setInt32(0,65536*e,!1),[y[0],y[1],y[2],y[3]]),E=e=>(b.setInt32(0,2**30*e,!1),[y[0],y[1],y[2],y[3]]),A=(e,t=!1)=>{let i=Array(e.length).fill(null).map(((t,i)=>e.charCodeAt(i)));return t&&i.push(0),i},M=e=>e&&e[e.length-1],W=e=>{let t;for(let i of e)(!t||i.presentationTimestamp>t.presentationTimestamp)&&(t=i);return t},O=(e,t,i=!0)=>{let s=e*t;return i?Math.round(s):s},B=e=>{let t=e*(Math.PI/180),i=Math.cos(t),s=Math.sin(t);return[i,s,0,-s,i,0,0,0,1]},U=B(0),j=e=>[z(e[0]),z(e[1]),E(e[2]),z(e[3]),z(e[4]),E(e[5]),z(e[6]),z(e[7]),E(e[8])],D=e=>e?"object"!=typeof e?e:Array.isArray(e)?e.map(D):Object.fromEntries(Object.entries(e).map((([e,t])=>[e,D(t)]))):e,I=e=>e>=0&&e<2**32,R=(e,t,i)=>({type:e,contents:t&&new Uint8Array(t.flat(10)),children:i}),N=(e,t,i,s,a)=>R(e,[k(t),v(i),s??[]],a),V=e=>({type:"mdat",largeSize:e}),L=(e,t,i=!1)=>R("moov",null,[F(t,e),...e.map((e=>$(e,t))),i?le(e):null]),F=(e,t)=>{let i=O(Math.max(0,...t.filter((e=>e.samples.length>0)).map((e=>{const t=W(e.samples);return t.presentationTimestamp+t.duration}))),Mt),s=Math.max(...t.map((e=>e.id)))+1,a=!I(e)||!I(i),r=a?S:C;return N("mvhd",+a,0,[r(e),r(e),C(Mt),r(i),z(1),x(1),Array(10).fill(0),j(U),Array(24).fill(0),C(s)])},$=(e,t)=>R("trak",null,[P(e,t),H(e,t)]),P=(e,t)=>{let i,s=W(e.samples),a=O(s?s.presentationTimestamp+s.duration:0,Mt),r=!I(t)||!I(a),n=r?S:C;return i="video"===e.info.type?"number"==typeof e.info.rotation?B(e.info.rotation):e.info.rotation:U,N("tkhd",+r,3,[n(t),n(t),C(e.id),C(0),n(a),Array(8).fill(0),T(0),T(0),x("audio"===e.info.type?1:0),T(0),j(i),z("video"===e.info.type?e.info.width:0),z("video"===e.info.type?e.info.height:0)])},H=(e,t)=>R("mdia",null,[_(e,t),q("video"===e.info.type?"vide":"soun"),G(e)]),_=(e,t)=>{let i=W(e.samples),s=O(i?i.presentationTimestamp+i.duration:0,e.timescale),a=!I(t)||!I(s),r=a?S:C;return N("mdhd",+a,0,[r(t),r(t),C(e.timescale),r(s),T(21956),T(0)])},q=e=>N("hdlr",0,0,[A("mhlr"),A(e),C(0),C(0),C(0),A("mp4-muxer-hdlr",!0)]),G=e=>R("minf",null,["video"===e.info.type?J():K(),Q(),Z(e)]),J=()=>N("vmhd",0,1,[T(0),T(0),T(0),T(0)]),K=()=>N("smhd",0,0,[T(0),T(0)]),Q=()=>R("dinf",null,[X()]),X=()=>N("dref",0,0,[C(1)],[Y()]),Y=()=>N("url ",0,1),Z=e=>{const t=e.compositionTimeOffsetTable.length>1||e.compositionTimeOffsetTable.some((e=>0!==e.sampleCompositionTimeOffset));return R("stbl",null,[ee(e),se(e),ae(e),re(e),ne(e),oe(e),t?he(e):null])},ee=e=>N("stsd",0,0,[C(1)],["video"===e.info.type?te(ke[e.info.codec],e):ie(ve[e.info.codec],e)]),te=(e,t)=>{return R(e,[Array(6).fill(0),T(1),T(0),T(0),Array(12).fill(0),T(t.info.width),T(t.info.height),C(4718592),C(4718592),C(0),T(1),Array(32).fill(0),T(24),(i=65535,b.setInt16(0,i,!1),[y[0],y[1]])],[Te[t.info.codec](t)]);var i},ie=(e,t)=>R(e,[Array(6).fill(0),T(1),T(0),T(0),C(0),T(t.info.numberOfChannels),T(16),T(0),T(0),z(t.info.sampleRate)],[Ce[t.info.codec](t)]),se=e=>N("stts",0,0,[C(e.timeToSampleTable.length),e.timeToSampleTable.map((e=>[C(e.sampleCount),C(e.sampleDelta)]))]),ae=e=>{if(e.samples.every((e=>"key"===e.type)))return null;let t=[...e.samples.entries()].filter((([,e])=>"key"===e.type));return N("stss",0,0,[C(t.length),t.map((([e])=>C(e+1)))])},re=e=>N("stsc",0,0,[C(e.compactlyCodedChunkTable.length),e.compactlyCodedChunkTable.map((e=>[C(e.firstChunk),C(e.samplesPerChunk),C(1)]))]),ne=e=>N("stsz",0,0,[C(0),C(e.samples.length),e.samples.map((e=>C(e.size)))]),oe=e=>e.finalizedChunks.length>0&&M(e.finalizedChunks).offset>=2**32?N("co64",0,0,[C(e.finalizedChunks.length),e.finalizedChunks.map((e=>S(e.offset)))]):N("stco",0,0,[C(e.finalizedChunks.length),e.finalizedChunks.map((e=>C(e.offset)))]),he=e=>N("ctts",0,0,[C(e.compositionTimeOffsetTable.length),e.compositionTimeOffsetTable.map((e=>[C(e.sampleCount),C(e.sampleCompositionTimeOffset)]))]),le=e=>R("mvex",null,e.map(de)),de=e=>N("trex",0,0,[C(e.id),C(1),C(0),C(0),C(0)]),fe=(e,t)=>R("moof",null,[ue(e),...t.map(pe)]),ue=e=>N("mfhd",0,0,[C(e)]),me=e=>{let t=0,i=0,s="delta"===e.type;return i|=+s,t|=s?1:2,t<<24|i<<16},pe=e=>R("traf",null,[ce(e),we(e),ge(e)]),ce=e=>{let t=0;t|=8,t|=16,t|=32,t|=131072;let i=e.currentChunk.samples[1]??e.currentChunk.samples[0],s={duration:i.timescaleUnitsToNextSample,size:i.size,flags:me(i)};return N("tfhd",0,131128,[C(e.id),C(s.duration),C(s.size),C(s.flags)])},we=e=>N("tfdt",1,0,[S(O(e.currentChunk.startTimestamp,e.timescale))]),ge=e=>{let t=e.currentChunk.samples.map((e=>e.timescaleUnitsToNextSample)),i=e.currentChunk.samples.map((e=>e.size)),s=e.currentChunk.samples.map(me),a=e.currentChunk.samples.map((t=>O(t.presentationTimestamp-t.decodeTimestamp,e.timescale))),r=new Set(t),n=new Set(i),o=new Set(s),h=new Set(a),l=2===o.size&&s[0]!==s[1],d=r.size>1,f=n.size>1,u=!l&&o.size>1,m=h.size>1||[...h].some((e=>0!==e)),p=0;return p|=1,p|=4*+l,p|=256*+d,p|=512*+f,p|=1024*+u,p|=2048*+m,N("trun",1,p,[C(e.currentChunk.samples.length),C(e.currentChunk.offset-e.currentChunk.moofOffset||0),l?C(s[0]):[],e.currentChunk.samples.map(((e,r)=>{return[d?C(t[r]):[],f?C(i[r]):[],u?C(s[r]):[],m?(n=a[r],b.setInt32(0,n,!1),[y[0],y[1],y[2],y[3]]):[]];var n}))])},ye=(e,t)=>N("tfra",1,0,[C(e.id),C(63),C(e.finalizedChunks.length),e.finalizedChunks.map((i=>[S(O(i.startTimestamp,e.timescale)),S(i.moofOffset),C(t+1),C(1),C(1)]))]),be=()=>N("mfro",0,0,[C(0)]),ke={avc:"avc1",hevc:"hvc1",vp9:"vp09",av1:"av01"},Te={avc:e=>e.info.decoderConfig&&R("avcC",[...new Uint8Array(e.info.decoderConfig.description)]),hevc:e=>e.info.decoderConfig&&R("hvcC",[...new Uint8Array(e.info.decoderConfig.description)]),vp9:e=>{if(!e.info.decoderConfig)return null;let t=e.info.decoderConfig;if(!t.colorSpace)throw new Error("'colorSpace' is required in the decoder config for VP9.");let i=t.codec.split("."),s=Number(i[1]),a=Number(i[2]),r=0+(Number(i[3])<<4)+Number(t.colorSpace.fullRange);return N("vpcC",1,0,[k(s),k(a),k(r),k(2),k(2),k(2),T(0)])},av1:()=>R("av1C",[129,0,0,0])},ve={aac:"mp4a",opus:"Opus"},Ce={aac:e=>{let t=new Uint8Array(e.info.decoderConfig.description);return N("esds",0,0,[C(58753152),k(32+t.byteLength),T(1),k(0),C(75530368),k(18+t.byteLength),k(64),k(21),v(0),C(130071),C(130071),C(92307584),k(t.byteLength),...t,C(109084800),k(1),k(2)])},opus:e=>{let t=3840,i=0;const s=e.info.decoderConfig?.description;if(s){if(s.byteLength<18)throw new TypeError("Invalid decoder description provided for Opus; must be at least 18 bytes long.");const e=ArrayBuffer.isView(s)?new DataView(s.buffer,s.byteOffset,s.byteLength):new DataView(s);t=e.getUint16(10,!0),i=e.getInt16(14,!0)}return R("dOps",[k(0),k(e.info.numberOfChannels),T(t),C(e.info.sampleRate),x(i),k(0)])}},Se=(Symbol("isTarget"),class{}),xe=class extends Se{constructor(){super(...arguments),this.buffer=null}},ze=class extends Se{constructor(e){if(super(),this.options=e,"object"!=typeof e)throw new TypeError("StreamTarget requires an options object to be passed to its constructor.");if(e.onData){if("function"!=typeof e.onData)throw new TypeError("options.onData, when provided, must be a function.");if(e.onData.length<2)throw new TypeError("options.onData, when provided, must be a function that takes in at least two arguments (data and position). Ignoring the position argument, which specifies the byte offset at which the data is to be written, can lead to broken outputs.")}if(void 0!==e.chunked&&"boolean"!=typeof e.chunked)throw new TypeError("options.chunked, when provided, must be a boolean.");if(void 0!==e.chunkSize&&(!Number.isInteger(e.chunkSize)||e.chunkSize<=0))throw new TypeError("options.chunkSize, when provided, must be a positive integer.")}},Ee=class extends Se{constructor(e,t){if(super(),this.stream=e,this.options=t,!(e instanceof FileSystemWritableFileStream))throw new TypeError("FileSystemWritableFileStreamTarget requires a FileSystemWritableFileStream instance.");if(void 0!==t&&"object"!=typeof t)throw new TypeError("FileSystemWritableFileStreamTarget's options, when provided, must be an object.");if(t&&void 0!==t.chunkSize&&(!Number.isInteger(t.chunkSize)||t.chunkSize<=0))throw new TypeError("options.chunkSize, when provided, must be a positive integer")}},Ae=class{constructor(){this.pos=0,n(this,d,new Uint8Array(8)),n(this,f,new DataView(r(this,d).buffer)),this.offsets=new WeakMap}seek(e){this.pos=e}writeU32(e){r(this,f).setUint32(0,e,!1),this.write(r(this,d).subarray(0,4))}writeU64(e){r(this,f).setUint32(0,Math.floor(e/2**32),!1),r(this,f).setUint32(4,e,!1),this.write(r(this,d).subarray(0,8))}writeAscii(e){for(let t=0;t<e.length;t++)r(this,f).setUint8(t%8,e.charCodeAt(t)),t%8==7&&this.write(r(this,d));e.length%8!=0&&this.write(r(this,d).subarray(0,e.length%8))}writeBox(e){if(this.offsets.set(e,this.pos),e.contents&&!e.children)this.writeBoxHeader(e,e.size??e.contents.byteLength+8),this.write(e.contents);else{let t=this.pos;if(this.writeBoxHeader(e,0),e.contents&&this.write(e.contents),e.children)for(let t of e.children)t&&this.writeBox(t);let i=this.pos,s=e.size??i-t;this.seek(t),this.writeBoxHeader(e,s),this.seek(i)}}writeBoxHeader(e,t){this.writeU32(e.largeSize?1:t),this.writeAscii(e.type),e.largeSize&&this.writeU64(t)}measureBoxHeader(e){return 8+(e.largeSize?8:0)}patchBox(e){let t=this.pos;this.seek(this.offsets.get(e)),this.writeBox(e),this.seek(t)}measureBox(e){if(e.contents&&!e.children){return this.measureBoxHeader(e)+e.contents.byteLength}{let t=this.measureBoxHeader(e);if(e.contents&&(t+=e.contents.byteLength),e.children)for(let i of e.children)i&&(t+=this.measureBox(i));return t}}};d=new WeakMap,f=new WeakMap;var Me,We,Oe=class extends Ae{constructor(e){super(),n(this,w),n(this,u,void 0),n(this,m,new ArrayBuffer(65536)),n(this,p,new Uint8Array(r(this,m))),n(this,c,0),o(this,u,e)}write(e){h(this,w,g).call(this,this.pos+e.byteLength),r(this,p).set(e,this.pos),this.pos+=e.byteLength,o(this,c,Math.max(r(this,c),this.pos))}finalize(){h(this,w,g).call(this,this.pos),r(this,u).buffer=r(this,m).slice(0,Math.max(r(this,c),this.pos))}};u=new WeakMap,m=new WeakMap,p=new WeakMap,c=new WeakMap,w=new WeakSet,g=function(e){let t=r(this,m).byteLength;for(;t<e;)t*=2;if(t===r(this,m).byteLength)return;let i=new ArrayBuffer(t),s=new Uint8Array(i);s.set(r(this,p),0),o(this,m,i),o(this,p,s)};var Be=class extends Ae{constructor(e){super(),n(this,Me,void 0),n(this,We,[]),o(this,Me,e)}write(e){r(this,We).push({data:e.slice(),start:this.pos}),this.pos+=e.byteLength}flush(){if(0===r(this,We).length)return;let e=[],t=[...r(this,We)].sort(((e,t)=>e.start-t.start));e.push({start:t[0].start,size:t[0].data.byteLength});for(let i=1;i<t.length;i++){let s=e[e.length-1],a=t[i];a.start<=s.start+s.size?s.size=Math.max(s.size,a.start+a.data.byteLength-s.start):e.push({start:a.start,size:a.data.byteLength})}for(let t of e){t.data=new Uint8Array(t.size);for(let e of r(this,We))t.start<=e.start&&e.start<t.start+t.size&&t.data.set(e.data,e.start-t.start);r(this,Me).options.onData?.(t.data,t.start)}r(this,We).length=0}finalize(){}};Me=new WeakMap,We=new WeakMap;var Ue,je,De,Ie,Re,Ne,Ve,Le,Fe,$e,Pe,He=class extends Ae{constructor(e){if(super(),n(this,Ie),n(this,Ne),n(this,Le),n(this,$e),n(this,Ue,void 0),n(this,je,void 0),n(this,De,[]),o(this,Ue,e),o(this,je,e.options?.chunkSize??16777216),!Number.isInteger(r(this,je))||r(this,je)<1024)throw new Error("Invalid StreamTarget options: chunkSize must be an integer not smaller than 1024.")}write(e){h(this,Ie,Re).call(this,e,this.pos),h(this,$e,Pe).call(this),this.pos+=e.byteLength}finalize(){h(this,$e,Pe).call(this,!0)}};Ue=new WeakMap,je=new WeakMap,De=new WeakMap,Ie=new WeakSet,Re=function(e,t){let i=r(this,De).findIndex((e=>e.start<=t&&t<e.start+r(this,je)));-1===i&&(i=h(this,Le,Fe).call(this,t));let s=r(this,De)[i],a=t-s.start,n=e.subarray(0,Math.min(r(this,je)-a,e.byteLength));s.data.set(n,a);let o={start:a,end:a+n.byteLength};if(h(this,Ne,Ve).call(this,s,o),0===s.written[0].start&&s.written[0].end===r(this,je)&&(s.shouldFlush=!0),r(this,De).length>2){for(let e=0;e<r(this,De).length-1;e++)r(this,De)[e].shouldFlush=!0;h(this,$e,Pe).call(this)}n.byteLength<e.byteLength&&h(this,Ie,Re).call(this,e.subarray(n.byteLength),t+n.byteLength)},Ne=new WeakSet,Ve=function(e,t){let i=0,s=e.written.length-1,a=-1;for(;i<=s;){let r=Math.floor(i+(s-i+1)/2);e.written[r].start<=t.start?(i=r+1,a=r):s=r-1}for(e.written.splice(a+1,0,t),(-1===a||e.written[a].end<t.start)&&a++;a<e.written.length-1&&e.written[a].end>=e.written[a+1].start;)e.written[a].end=Math.max(e.written[a].end,e.written[a+1].end),e.written.splice(a+1,1)},Le=new WeakSet,Fe=function(e){let t={start:Math.floor(e/r(this,je))*r(this,je),data:new Uint8Array(r(this,je)),written:[],shouldFlush:!1};return r(this,De).push(t),r(this,De).sort(((e,t)=>e.start-t.start)),r(this,De).indexOf(t)},$e=new WeakSet,Pe=function(e=!1){for(let t=0;t<r(this,De).length;t++){let i=r(this,De)[t];if(i.shouldFlush||e){for(let e of i.written)r(this,Ue).options.onData?.(i.data.subarray(e.start,e.end),i.start+e.start);r(this,De).splice(t--,1)}}};var _e,qe,Ge,Je,Ke,Qe,Xe,Ye,Ze,et,tt,it,st,at,rt,nt,ot,ht,lt,dt,ft,ut,mt,pt,ct,wt,gt,yt,bt,kt,Tt,vt,Ct,St,xt,zt,Et,At=class extends He{constructor(e){super(new ze({onData:(t,i)=>e.stream.write({type:"write",data:t,position:i}),chunkSize:e.options?.chunkSize}))}},Mt=1e3,Wt=["avc","hevc","vp9","av1"],Ot=["aac","opus"],Bt=["strict","offset","cross-track-offset"],Ut=class{constructor(e){if(n(this,st),n(this,rt),n(this,ot),n(this,lt),n(this,ft),n(this,mt),n(this,ct),n(this,gt),n(this,bt),n(this,Tt),n(this,Ct),n(this,xt),n(this,_e,void 0),n(this,qe,void 0),n(this,Ge,void 0),n(this,Je,void 0),n(this,Ke,null),n(this,Qe,null),n(this,Xe,Math.floor(Date.now()/1e3)+2082844800),n(this,Ye,[]),n(this,Ze,1),n(this,et,[]),n(this,tt,[]),n(this,it,!1),h(this,st,at).call(this,e),e.video=D(e.video),e.audio=D(e.audio),e.fastStart=D(e.fastStart),this.target=e.target,o(this,_e,{firstTimestampBehavior:"strict",...e}),e.target instanceof xe)o(this,qe,new Oe(e.target));else if(e.target instanceof ze)o(this,qe,e.target.options?.chunked?new He(e.target):new Be(e.target));else{if(!(e.target instanceof Ee))throw new Error(`Invalid target: ${e.target}`);o(this,qe,new At(e.target))}h(this,lt,dt).call(this),h(this,rt,nt).call(this)}addVideoChunk(e,t,i,s){if(!(e instanceof EncodedVideoChunk))throw new TypeError("addVideoChunk's first argument (sample) must be of type EncodedVideoChunk.");if(t&&"object"!=typeof t)throw new TypeError("addVideoChunk's second argument (meta), when provided, must be an object.");if(void 0!==i&&(!Number.isFinite(i)||i<0))throw new TypeError("addVideoChunk's third argument (timestamp), when provided, must be a non-negative real number.");if(void 0!==s&&!Number.isFinite(s))throw new TypeError("addVideoChunk's fourth argument (compositionTimeOffset), when provided, must be a real number.");let a=new Uint8Array(e.byteLength);e.copyTo(a),this.addVideoChunkRaw(a,e.type,i??e.timestamp,e.duration,t,s)}addVideoChunkRaw(e,t,i,s,a,n){if(!(e instanceof Uint8Array))throw new TypeError("addVideoChunkRaw's first argument (data) must be an instance of Uint8Array.");if("key"!==t&&"delta"!==t)throw new TypeError("addVideoChunkRaw's second argument (type) must be either 'key' or 'delta'.");if(!Number.isFinite(i)||i<0)throw new TypeError("addVideoChunkRaw's third argument (timestamp) must be a non-negative real number.");if(!Number.isFinite(s)||s<0)throw new TypeError("addVideoChunkRaw's fourth argument (duration) must be a non-negative real number.");if(a&&"object"!=typeof a)throw new TypeError("addVideoChunkRaw's fifth argument (meta), when provided, must be an object.");if(void 0!==n&&!Number.isFinite(n))throw new TypeError("addVideoChunkRaw's sixth argument (compositionTimeOffset), when provided, must be a real number.");if(h(this,xt,zt).call(this),!r(this,_e).video)throw new Error("No video track declared.");if("object"==typeof r(this,_e).fastStart&&r(this,Ke).samples.length===r(this,_e).fastStart.expectedVideoChunks)throw new Error(`Cannot add more video chunks than specified in 'fastStart' (${r(this,_e).fastStart.expectedVideoChunks}).`);let o=h(this,mt,pt).call(this,r(this,Ke),e,t,i,s,a,n);if("fragmented"===r(this,_e).fastStart&&r(this,Qe)){for(;r(this,tt).length>0&&r(this,tt)[0].decodeTimestamp<=o.decodeTimestamp;){let e=r(this,tt).shift();h(this,ct,wt).call(this,r(this,Qe),e)}o.decodeTimestamp<=r(this,Qe).lastDecodeTimestamp?h(this,ct,wt).call(this,r(this,Ke),o):r(this,et).push(o)}else h(this,ct,wt).call(this,r(this,Ke),o)}addAudioChunk(e,t,i){if(!(e instanceof EncodedAudioChunk))throw new TypeError("addAudioChunk's first argument (sample) must be of type EncodedAudioChunk.");if(t&&"object"!=typeof t)throw new TypeError("addAudioChunk's second argument (meta), when provided, must be an object.");if(void 0!==i&&(!Number.isFinite(i)||i<0))throw new TypeError("addAudioChunk's third argument (timestamp), when provided, must be a non-negative real number.");let s=new Uint8Array(e.byteLength);e.copyTo(s),this.addAudioChunkRaw(s,e.type,i??e.timestamp,e.duration,t)}addAudioChunkRaw(e,t,i,s,a){if(!(e instanceof Uint8Array))throw new TypeError("addAudioChunkRaw's first argument (data) must be an instance of Uint8Array.");if("key"!==t&&"delta"!==t)throw new TypeError("addAudioChunkRaw's second argument (type) must be either 'key' or 'delta'.");if(!Number.isFinite(i)||i<0)throw new TypeError("addAudioChunkRaw's third argument (timestamp) must be a non-negative real number.");if(!Number.isFinite(s)||s<0)throw new TypeError("addAudioChunkRaw's fourth argument (duration) must be a non-negative real number.");if(a&&"object"!=typeof a)throw new TypeError("addAudioChunkRaw's fifth argument (meta), when provided, must be an object.");if(h(this,xt,zt).call(this),!r(this,_e).audio)throw new Error("No audio track declared.");if("object"==typeof r(this,_e).fastStart&&r(this,Qe).samples.length===r(this,_e).fastStart.expectedAudioChunks)throw new Error(`Cannot add more audio chunks than specified in 'fastStart' (${r(this,_e).fastStart.expectedAudioChunks}).`);let n=h(this,mt,pt).call(this,r(this,Qe),e,t,i,s,a);if("fragmented"===r(this,_e).fastStart&&r(this,Ke)){for(;r(this,et).length>0&&r(this,et)[0].decodeTimestamp<=n.decodeTimestamp;){let e=r(this,et).shift();h(this,ct,wt).call(this,r(this,Ke),e)}n.decodeTimestamp<=r(this,Ke).lastDecodeTimestamp?h(this,ct,wt).call(this,r(this,Qe),n):r(this,tt).push(n)}else h(this,ct,wt).call(this,r(this,Qe),n)}finalize(){if(r(this,it))throw new Error("Cannot finalize a muxer more than once.");if("fragmented"===r(this,_e).fastStart){for(let e of r(this,et))h(this,ct,wt).call(this,r(this,Ke),e);for(let e of r(this,tt))h(this,ct,wt).call(this,r(this,Qe),e);h(this,Tt,vt).call(this,!1)}else r(this,Ke)&&h(this,bt,kt).call(this,r(this,Ke)),r(this,Qe)&&h(this,bt,kt).call(this,r(this,Qe));let e=[r(this,Ke),r(this,Qe)].filter(Boolean);if("in-memory"===r(this,_e).fastStart){let t;for(let i=0;i<2;i++){let i=L(e,r(this,Xe)),s=r(this,qe).measureBox(i);t=r(this,qe).measureBox(r(this,Je));let a=r(this,qe).pos+s+t;for(let e of r(this,Ye)){e.offset=a;for(let{data:i}of e.samples)a+=i.byteLength,t+=i.byteLength}if(a<2**32)break;t>=2**32&&(r(this,Je).largeSize=!0)}let i=L(e,r(this,Xe));r(this,qe).writeBox(i),r(this,Je).size=t,r(this,qe).writeBox(r(this,Je));for(let e of r(this,Ye))for(let t of e.samples)r(this,qe).write(t.data),t.data=null}else if("fragmented"===r(this,_e).fastStart){let t=r(this,qe).pos,i=(e=>R("mfra",null,[...e.map(ye),be()]))(e);r(this,qe).writeBox(i);let s=r(this,qe).pos-t;r(this,qe).seek(r(this,qe).pos-4),r(this,qe).writeU32(s)}else{let t=r(this,qe).offsets.get(r(this,Je)),i=r(this,qe).pos-t;r(this,Je).size=i,r(this,Je).largeSize=i>=2**32,r(this,qe).patchBox(r(this,Je));let s=L(e,r(this,Xe));if("object"==typeof r(this,_e).fastStart){r(this,qe).seek(r(this,Ge)),r(this,qe).writeBox(s);let e=t-r(this,qe).pos;r(this,qe).writeBox({type:"free",size:e})}else r(this,qe).writeBox(s)}h(this,Ct,St).call(this),r(this,qe).finalize(),o(this,it,!0)}};return _e=new WeakMap,qe=new WeakMap,Ge=new WeakMap,Je=new WeakMap,Ke=new WeakMap,Qe=new WeakMap,Xe=new WeakMap,Ye=new WeakMap,Ze=new WeakMap,et=new WeakMap,tt=new WeakMap,it=new WeakMap,st=new WeakSet,at=function(e){if("object"!=typeof e)throw new TypeError("The muxer requires an options object to be passed to its constructor.");if(!(e.target instanceof Se))throw new TypeError("The target must be provided and an instance of Target.");if(e.video){if(!Wt.includes(e.video.codec))throw new TypeError(`Unsupported video codec: ${e.video.codec}`);if(!Number.isInteger(e.video.width)||e.video.width<=0)throw new TypeError(`Invalid video width: ${e.video.width}. Must be a positive integer.`);if(!Number.isInteger(e.video.height)||e.video.height<=0)throw new TypeError(`Invalid video height: ${e.video.height}. Must be a positive integer.`);const t=e.video.rotation;if("number"==typeof t&&![0,90,180,270].includes(t))throw new TypeError(`Invalid video rotation: ${t}. Has to be 0, 90, 180 or 270.`);if(Array.isArray(t)&&(9!==t.length||t.some((e=>"number"!=typeof e))))throw new TypeError(`Invalid video transformation matrix: ${t.join()}`);if(void 0!==e.video.frameRate&&(!Number.isInteger(e.video.frameRate)||e.video.frameRate<=0))throw new TypeError(`Invalid video frame rate: ${e.video.frameRate}. Must be a positive integer.`)}if(e.audio){if(!Ot.includes(e.audio.codec))throw new TypeError(`Unsupported audio codec: ${e.audio.codec}`);if(!Number.isInteger(e.audio.numberOfChannels)||e.audio.numberOfChannels<=0)throw new TypeError(`Invalid number of audio channels: ${e.audio.numberOfChannels}. Must be a positive integer.`);if(!Number.isInteger(e.audio.sampleRate)||e.audio.sampleRate<=0)throw new TypeError(`Invalid audio sample rate: ${e.audio.sampleRate}. Must be a positive integer.`)}if(e.firstTimestampBehavior&&!Bt.includes(e.firstTimestampBehavior))throw new TypeError(`Invalid first timestamp behavior: ${e.firstTimestampBehavior}`);if("object"==typeof e.fastStart){if(e.video){if(void 0===e.fastStart.expectedVideoChunks)throw new TypeError("'fastStart' is an object but is missing property 'expectedVideoChunks'.");if(!Number.isInteger(e.fastStart.expectedVideoChunks)||e.fastStart.expectedVideoChunks<0)throw new TypeError("'expectedVideoChunks' must be a non-negative integer.")}if(e.audio){if(void 0===e.fastStart.expectedAudioChunks)throw new TypeError("'fastStart' is an object but is missing property 'expectedAudioChunks'.");if(!Number.isInteger(e.fastStart.expectedAudioChunks)||e.fastStart.expectedAudioChunks<0)throw new TypeError("'expectedAudioChunks' must be a non-negative integer.")}}else if(![!1,"in-memory","fragmented"].includes(e.fastStart))throw new TypeError("'fastStart' option must be false, 'in-memory', 'fragmented' or an object.")},rt=new WeakSet,nt=function(){var e;if(r(this,qe).writeBox((e={holdsAvc:"avc"===r(this,_e).video?.codec,fragmented:"fragmented"===r(this,_e).fastStart}).fragmented?R("ftyp",[A("iso5"),C(512),A("iso5"),A("iso6"),A("mp41")]):R("ftyp",[A("isom"),C(512),A("isom"),e.holdsAvc?A("avc1"):[],A("mp41")])),o(this,Ge,r(this,qe).pos),"in-memory"===r(this,_e).fastStart)o(this,Je,V(!1));else if("fragmented"===r(this,_e).fastStart);else{if("object"==typeof r(this,_e).fastStart){let e=h(this,ot,ht).call(this);r(this,qe).seek(r(this,qe).pos+e)}o(this,Je,V(!0)),r(this,qe).writeBox(r(this,Je))}h(this,Ct,St).call(this)},ot=new WeakSet,ht=function(){if("object"!=typeof r(this,_e).fastStart)return;let e=0,t=[r(this,_e).fastStart.expectedVideoChunks,r(this,_e).fastStart.expectedAudioChunks];for(let i of t)i&&(e+=8*Math.ceil(2/3*i),e+=4*i,e+=12*Math.ceil(2/3*i),e+=4*i,e+=8*i);return e+=4096,e},lt=new WeakSet,dt=function(){if(r(this,_e).video&&o(this,Ke,{id:1,info:{type:"video",codec:r(this,_e).video.codec,width:r(this,_e).video.width,height:r(this,_e).video.height,rotation:r(this,_e).video.rotation??0,decoderConfig:null},timescale:r(this,_e).video.frameRate??57600,samples:[],finalizedChunks:[],currentChunk:null,firstDecodeTimestamp:void 0,lastDecodeTimestamp:-1,timeToSampleTable:[],compositionTimeOffsetTable:[],lastTimescaleUnits:null,lastSample:null,compactlyCodedChunkTable:[]}),r(this,_e).audio&&(o(this,Qe,{id:r(this,_e).video?2:1,info:{type:"audio",codec:r(this,_e).audio.codec,numberOfChannels:r(this,_e).audio.numberOfChannels,sampleRate:r(this,_e).audio.sampleRate,decoderConfig:null},timescale:r(this,_e).audio.sampleRate,samples:[],finalizedChunks:[],currentChunk:null,firstDecodeTimestamp:void 0,lastDecodeTimestamp:-1,timeToSampleTable:[],compositionTimeOffsetTable:[],lastTimescaleUnits:null,lastSample:null,compactlyCodedChunkTable:[]}),"aac"===r(this,_e).audio.codec)){let e=h(this,ft,ut).call(this,2,r(this,_e).audio.sampleRate,r(this,_e).audio.numberOfChannels);r(this,Qe).info.decoderConfig={codec:r(this,_e).audio.codec,description:e,numberOfChannels:r(this,_e).audio.numberOfChannels,sampleRate:r(this,_e).audio.sampleRate}}},ft=new WeakSet,ut=function(e,t,i){let s=[96e3,88200,64e3,48e3,44100,32e3,24e3,22050,16e3,12e3,11025,8e3,7350].indexOf(t),a=i,r="";r+=e.toString(2).padStart(5,"0"),r+=s.toString(2).padStart(4,"0"),15===s&&(r+=t.toString(2).padStart(24,"0")),r+=a.toString(2).padStart(4,"0");let n=8*Math.ceil(r.length/8);r=r.padEnd(n,"0");let o=new Uint8Array(r.length/8);for(let e=0;e<r.length;e+=8)o[e/8]=parseInt(r.slice(e,e+8),2);return o},mt=new WeakSet,pt=function(e,t,i,s,a,r,n){let o=s/1e6,l=(s-(n??0))/1e6,d=a/1e6,f=h(this,gt,yt).call(this,o,l,e);return o=f.presentationTimestamp,l=f.decodeTimestamp,r?.decoderConfig&&(null===e.info.decoderConfig?e.info.decoderConfig=r.decoderConfig:Object.assign(e.info.decoderConfig,r.decoderConfig)),{presentationTimestamp:o,decodeTimestamp:l,duration:d,data:t,size:t.byteLength,type:i,timescaleUnitsToNextSample:O(d,e.timescale)}},ct=new WeakSet,wt=function(e,t){"fragmented"!==r(this,_e).fastStart&&e.samples.push(t);const i=O(t.presentationTimestamp-t.decodeTimestamp,e.timescale);if(null!==e.lastTimescaleUnits){let s=O(t.decodeTimestamp,e.timescale,!1),a=Math.round(s-e.lastTimescaleUnits);if(e.lastTimescaleUnits+=a,e.lastSample.timescaleUnitsToNextSample=a,"fragmented"!==r(this,_e).fastStart){let t=M(e.timeToSampleTable);1===t.sampleCount?(t.sampleDelta=a,t.sampleCount++):t.sampleDelta===a?t.sampleCount++:(t.sampleCount--,e.timeToSampleTable.push({sampleCount:2,sampleDelta:a}));const s=M(e.compositionTimeOffsetTable);s.sampleCompositionTimeOffset===i?s.sampleCount++:e.compositionTimeOffsetTable.push({sampleCount:1,sampleCompositionTimeOffset:i})}}else e.lastTimescaleUnits=0,"fragmented"!==r(this,_e).fastStart&&(e.timeToSampleTable.push({sampleCount:1,sampleDelta:O(t.duration,e.timescale)}),e.compositionTimeOffsetTable.push({sampleCount:1,sampleCompositionTimeOffset:i}));e.lastSample=t;let s=!1;if(e.currentChunk){let i=t.presentationTimestamp-e.currentChunk.startTimestamp;if("fragmented"===r(this,_e).fastStart){e===(r(this,Ke)??r(this,Qe))&&"key"===t.type&&i>=1&&(s=!0,h(this,Tt,vt).call(this))}else s=i>=.5}else s=!0;s&&(e.currentChunk&&h(this,bt,kt).call(this,e),e.currentChunk={startTimestamp:t.presentationTimestamp,samples:[]}),e.currentChunk.samples.push(t)},gt=new WeakSet,yt=function(e,t,i){const s="strict"===r(this,_e).firstTimestampBehavior,a=-1===i.lastDecodeTimestamp;if(s&&a&&0!==t)throw new Error(`The first chunk for your media track must have a timestamp of 0 (received DTS=${t}).Non-zero first timestamps are often caused by directly piping frames or audio data from a MediaStreamTrack into the encoder. Their timestamps are typically relative to the age of thedocument, which is probably what you want.\n\nIf you want to offset all timestamps of a track such that the first one is zero, set firstTimestampBehavior: 'offset' in the options.\n`);if("offset"===r(this,_e).firstTimestampBehavior||"cross-track-offset"===r(this,_e).firstTimestampBehavior){let s;void 0===i.firstDecodeTimestamp&&(i.firstDecodeTimestamp=t),s="offset"===r(this,_e).firstTimestampBehavior?i.firstDecodeTimestamp:Math.min(r(this,Ke)?.firstDecodeTimestamp??1/0,r(this,Qe)?.firstDecodeTimestamp??1/0),t-=s,e-=s}if(t<i.lastDecodeTimestamp)throw new Error(`Timestamps must be monotonically increasing (DTS went from ${1e6*i.lastDecodeTimestamp} to ${1e6*t}).`);return i.lastDecodeTimestamp=t,{presentationTimestamp:e,decodeTimestamp:t}},bt=new WeakSet,kt=function(e){if("fragmented"===r(this,_e).fastStart)throw new Error("Can't finalize individual chunks if 'fastStart' is set to 'fragmented'.");if(e.currentChunk)if(e.finalizedChunks.push(e.currentChunk),r(this,Ye).push(e.currentChunk),0!==e.compactlyCodedChunkTable.length&&M(e.compactlyCodedChunkTable).samplesPerChunk===e.currentChunk.samples.length||e.compactlyCodedChunkTable.push({firstChunk:e.finalizedChunks.length,samplesPerChunk:e.currentChunk.samples.length}),"in-memory"!==r(this,_e).fastStart){e.currentChunk.offset=r(this,qe).pos;for(let t of e.currentChunk.samples)r(this,qe).write(t.data),t.data=null;h(this,Ct,St).call(this)}else e.currentChunk.offset=0},Tt=new WeakSet,vt=function(e=!0){if("fragmented"!==r(this,_e).fastStart)throw new Error("Can't finalize a fragment unless 'fastStart' is set to 'fragmented'.");let t=[r(this,Ke),r(this,Qe)].filter((e=>e&&e.currentChunk));if(0===t.length)return;let i=(s=this,a=Ze,{set _(e){o(s,a,e,n)},get _(){return r(s,a,l)}})._++;var s,a,n,l;if(1===i){let e=L(t,r(this,Xe),!0);r(this,qe).writeBox(e)}let d=r(this,qe).pos,f=fe(i,t);r(this,qe).writeBox(f);{let e=V(!1),i=0;for(let e of t)for(let t of e.currentChunk.samples)i+=t.size;let s=r(this,qe).measureBox(e)+i;s>=2**32&&(e.largeSize=!0,s=r(this,qe).measureBox(e)+i),e.size=s,r(this,qe).writeBox(e)}for(let e of t){e.currentChunk.offset=r(this,qe).pos,e.currentChunk.moofOffset=d;for(let t of e.currentChunk.samples)r(this,qe).write(t.data),t.data=null}let u=r(this,qe).pos;r(this,qe).seek(r(this,qe).offsets.get(f));let m=fe(i,t);r(this,qe).writeBox(m),r(this,qe).seek(u);for(let e of t)e.finalizedChunks.push(e.currentChunk),r(this,Ye).push(e.currentChunk),e.currentChunk=null;e&&h(this,Ct,St).call(this)},Ct=new WeakSet,St=function(){r(this,qe)instanceof Be&&r(this,qe).flush()},xt=new WeakSet,zt=function(){if(r(this,it))throw new Error("Cannot add new video or audio chunks after the file has been finalized.")},Et=l,((a,r,n,o)=>{if(r&&"object"==typeof r||"function"==typeof r)for(let h of i(r))s.call(a,h)||h===n||e(a,h,{get:()=>r[h],enumerable:!(o=t(r,h))||o.enumerable});return a})(e({},"__esModule",{value:!0}),Et)})();"object"==typeof module&&"object"==typeof module.exports&&Object.assign(module.exports,Mp4Muxer);
+  </script>
 
   <script>
   (function () {
@@ -2244,82 +2274,18 @@
 
     const TRACK_CATALOG = [
       {
-        id: 'jingle_bells',
-        title: 'Jingle Bells（圣诞铃铛版）',
-        artist: 'Kevin MacLeod · CC BY 3.0',
-        tag: '经典欢快',
-        file: 'jingle_bells.mp3',
-        lyrics: [
-          [0.2,  'Jingle bells, jingle bells, jingle all the way!'],
-          [4.0,  'Dashing through the snow, in a one-horse open sleigh'],
-          [7.8,  "O'er the fields we go, laughing all the way"],
-          [11.6, 'Bells on bobtail ring, making spirits bright'],
-          [15.4, 'What fun it is to ride and sing a sleighing song tonight!'],
-          [19.3, 'Jingle bells, jingle bells, jingle all the way!'],
-          [23.3, 'Oh, what fun it is to ride in a one-horse open sleigh!'],
-          [27.2, 'Jingle bells, jingle bells, jingle all the way!'],
-          [31.2, 'Oh, what fun it is to ride in a one-horse open sleigh!'],
-          [35.4, 'Dashing through the snow, in a one-horse open sleigh'],
-          [42.8, 'Bells on bobtail ring, making spirits bright'],
-          [50.6, 'Jingle bells, jingle bells, jingle all the way!'],
-          [58.4, 'Oh, what fun it is to ride in a one-horse open sleigh!'],
-          [66.5, 'Making spirits bright · Merry Christmas!']
-        ]
-      },
-      {
         id: 'christmas_back_home',
         title: 'Christmas Back Home（真人演唱）',
         artist: 'USAF Wild Blue Country · Public Domain',
         tag: '真人男声',
-        file: 'christmas_back_home.mp3',
-        lyrics: [
-          [12.4, "It's a bright December morning, the air is clear and cold"],
-          [18.8, 'I throw my things into the car, head out on the road'],
-          [25.2, "A few more hours of highway won't seem that long to me"],
-          [31.4, "It's Christmas time, and there's just one place I wanna be"],
-          [37.8, 'Christmas back home, you can always hear the same old Christmas songs'],
-          [44.4, 'There by the fire, I play my guitar, and the kids all sing along'],
-          [50.8, "Another year's through, we sit up and talk about the good times and the bad"],
-          [57.8, 'But the one real day of peace I can say I had, was Christmas back home'],
-          [76.8, 'The room is always warm, filled with friends and family'],
-          [82.8, 'Christmas lights, good things to eat, presents by the tree'],
-          [89.4, 'The world outside just stops, as all our troubles slip away'],
-          [95.4, 'As we celebrate the greatest gift that was given on this day'],
-          [101.8, 'Christmas back home, you can always hear the same old Christmas songs'],
-          [108.4, 'There by the fire, I play my guitar, and the kids all sing along'],
-          [114.8, "Another year's through, we sit up and talk about the good times and the bad"],
-          [121.4, 'But the one real day of peace I can say I had, was Christmas back home'],
-          [152.4, "There's people all around the world who won't make it home this year"],
-          [158.4, "The ones who keep our country safe will miss this season's cheer"],
-          [164.4, "They'll wait for every package, reread each Christmas card"],
-          [170.8, "If they know our prayers are with them, it won't make the night so hard"],
-          [177.8, 'When they dream about Christmas back home'],
-          [182.8, 'You can always hear the same old Christmas songs'],
-          [187.0, 'There by the fire, I play my guitar, and the kids all sing along'],
-          [193.4, "Another year's through, we sit up and talk about the good times and the bad"],
-          [199.8, 'But the one real day of peace I can say I had, was Christmas back home']
-        ]
+        file: 'christmas_back_home.mp3'
       },
       {
-        id: 'silent_night_choir',
-        title: 'Silent Night（天使人声合唱）',
-        artist: 'USAF Singing Sergeants · Public Domain',
-        tag: '天籁合唱',
-        file: 'silent_night_choir.mp3',
-        lyrics: [
-          [21.0, 'Silent night, holy night'],
-          [34.0, 'All is calm, all is bright'],
-          [47.5, 'Round yon virgin, mother and child'],
-          [60.5, 'Holy infant, so tender and mild'],
-          [73.8, 'Sleep in heavenly peace'],
-          [87.0, 'Sleep in heavenly peace'],
-          [107.8, 'Silent night, holy night'],
-          [117.8, 'Shepherds quake at the sight'],
-          [127.8, 'Glories stream from heaven afar'],
-          [138.8, 'Heavenly hosts sing Alleluia'],
-          [149.0, 'Christ the Savior is born'],
-          [164.0, 'Christ the Savior is born']
-        ]
+        id: 'jingle_bells',
+        title: 'Jingle Bells（圣诞铃铛版）',
+        artist: 'Kevin MacLeod · CC BY 3.0',
+        tag: '经典欢快',
+        file: 'jingle_bells.mp3'
       },
       {
         id: 'the_first_noel',
@@ -2327,20 +2293,6 @@
         artist: 'USAF Starlifter · Public Domain',
         tag: '唯美钢琴',
         file: 'the_first_noel.mp3'
-      },
-      {
-        id: 'jingle_bells_guitar',
-        title: 'Jingle Bells（2020 原声吉他）',
-        artist: 'USAF Starlifter · Public Domain',
-        tag: '原声吉他',
-        file: 'jingle_bells_guitar.mp3'
-      },
-      {
-        id: 'we_wish_you',
-        title: 'We Wish You a Merry Christmas',
-        artist: 'USAF Starlifter · Public Domain',
-        tag: '温馨指弹',
-        file: 'we_wish_you.mp3'
       }
     ];
 
@@ -2348,8 +2300,7 @@
       {
         title: PRESET.title || 'Merry Christmas',
         auroraTheme: PRESET.auroraTheme || 'ice',
-        musicTrack: PRESET.musicTrack || 'jingle_bells',
-        showLyrics: PRESET.showLyrics !== false
+        musicTrack: PRESET.musicTrack || 'christmas_back_home'
       },
       (() => {
         if (Array.isArray(PRESET.embeddedPhotos)) return {};
@@ -2361,9 +2312,8 @@
     );
 
     if (!TRACK_CATALOG.some((t) => t.id === config.musicTrack)) {
-      config.musicTrack = 'jingle_bells';
+      config.musicTrack = 'christmas_back_home';
     }
-    if (typeof config.showLyrics !== 'boolean') config.showLyrics = true;
 
     // URL query param customization (?name=...&theme=rose&music=christmas_star&share=1)
     try {
@@ -4007,17 +3957,18 @@
     };
 
     const VIDEO_QUALITY_MAP = {
-      '360p':  { shortEdge: 360,  bps: 1500000,  heavy: false },
-      '480p':  { shortEdge: 480,  bps: 2600000,  heavy: false },
-      '720p':  { shortEdge: 720,  bps: 5500000,  heavy: false },
-      '1080p': { shortEdge: 1080, bps: 9000000,  heavy: false },
-      '2K':    { shortEdge: 1440, bps: 14000000, heavy: true  },
-      '4K':    { shortEdge: 2160, bps: 22000000, heavy: true  }
+      '360p':  { shortEdge: 360,  bps30: 2600000,  bps60: 4000000,  heavy: false },
+      '480p':  { shortEdge: 480,  bps30: 4500000,  bps60: 6800000,  heavy: false },
+      '720p':  { shortEdge: 720,  bps30: 9000000,  bps60: 13000000, heavy: false },
+      '1080p': { shortEdge: 1080, bps30: 16000000, bps60: 22000000, heavy: false },
+      '2K':    { shortEdge: 1440, bps30: 24000000, bps60: 34000000, heavy: true  },
+      '4K':    { shortEdge: 2160, bps30: 36000000, bps60: 50000000, heavy: true  }
     };
 
     function getVideoExportSpec() {
       const r = VIDEO_RATIO_MAP[videoRec.aspectRatio] || VIDEO_RATIO_MAP['16:9'];
-      const q = VIDEO_QUALITY_MAP[videoRec.quality] || VIDEO_QUALITY_MAP['720p'];
+      const q = VIDEO_QUALITY_MAP[videoRec.quality] || VIDEO_QUALITY_MAP['1080p'];
+      const fps = videoRec.fps === 30 ? 30 : 60;
       let w, h;
       if (r.rw >= r.rh) {
         h = q.shortEdge;
@@ -4027,28 +3978,30 @@
         h = Math.round((w * r.rh / r.rw) / 2) * 2;
       }
       return {
-        w, h,
-        bps: q.bps,
+        w, h, fps,
+        bps: fps >= 60 ? q.bps60 : q.bps30,
         heavy: q.heavy,
         ratio: videoRec.aspectRatio,
         quality: videoRec.quality,
-        label: `${w}×${h}（${videoRec.aspectRatio} · ${videoRec.quality}）`,
-        fileTag: `${r.fileTag}_${videoRec.quality}`
+        label: `${w}×${h}（${videoRec.aspectRatio} · ${videoRec.quality} · ${fps}fps）`,
+        fileTag: `${r.fileTag}_${videoRec.quality}_${fps}fps`
       };
     }
 
     const videoRec = {
       active: false,
+      mode: 'idle', // 'idle' | 'webcodecs' | 'mediarecorder'
       cancelled: false,
       startTs: 0,
       duration: 27.0,
       introDur: 14.0,
       orbitDur: 13.0,
       baseYaw: 0.28,
-      width: IS_MOBILE ? 720 : 1280,
-      height: IS_MOBILE ? 1280 : 720,
+      width: IS_MOBILE ? 1080 : 1920,
+      height: IS_MOBILE ? 1920 : 1080,
       aspectRatio: (EDITION === 'mobile' || (EDITION === 'web' && IS_MOBILE)) ? '9:16' : '16:9',
-      quality: '720p',
+      quality: '1080p',
+      fps: 60,
       canvas: null,
       ctx: null,
       recorder: null,
@@ -4074,6 +4027,8 @@
       introStartTs: performance.now(),
       introT: 0,
       introFinished: false,
+      introWaitingForAudio: true,
+      introSyncDeadline: performance.now() + 2600,
       morph: 0, morphTarget: 0, morphVel: 0,
       focusedPhotoId: null, lastFocusedPhotoId: null, focusProgress: 0,
       hoveredPhotoId: null,
@@ -4091,12 +4046,20 @@
       state.morphTarget = 0;
       state.morph = 0;
       state.morphVel = 0;
-      state.introStartTs = performance.now();
-      state.introT = 0;
       state.introFinished = false;
       document.getElementById('stage-script').classList.remove('visible');
+      if (musicPlaying && !musicPendingUnlock) {
+        const el = customAudioEl || (!useOfflineSynthFallback ? trackAudioEl : null);
+        if (el) {
+          try { el.currentTime = 0; } catch (e) {}
+          el.play().catch(() => {});
+        }
+      }
+      state.introWaitingForAudio = false;
+      state.introStartTs = performance.now();
+      state.introT = 0;
       updateSceneStatusUI();
-      showToast('✨ 正在重播粒子圣诞树入场动画');
+      showToast('✨ 正在同步重播粒子圣诞树与音乐');
     }
 
     function skipIntroIfRunning() {
@@ -4220,81 +4183,141 @@
 
     function renderFrame(now) {
       requestAnimationFrame(renderFrame);
+      if (videoRec.active && videoRec.mode === 'webcodecs') return;
       const dt = Math.min(0.05, (now - lastTs) / 1000);
       lastTs = now;
       const time = now * 0.001;
-      const th = THEMES[config.auroraTheme] || THEMES.ice;
 
-      state.introT = videoRec.active
-        ? Math.max(0, (now - videoRec.startTs) * 0.001)
-        : (now - state.introStartTs) * 0.001;
-
-      if (videoRec.active) {
-        const rt = state.introT;
-        state.morph = 0; state.morphTarget = 0; state.morphVel = 0;
-        state.focusedPhotoId = null; state.focusProgress = 0;
-
-        // Deterministic cinematic camera choreography:
-        // 0..14s gentle majestic drift; 14..27s smooth full 360° (2*PI) orbit showcasing every photo!
-        if (rt <= videoRec.introDur) {
-          cam.yaw = cam.targetYaw = videoRec.baseYaw + rt * 0.08;
-        } else {
-          const u = Math.min(1, (rt - videoRec.introDur) / videoRec.orbitDur);
-          const smoothU = u * 0.65 + (u * u * (3.0 - 2.0 * u)) * 0.35;
-          cam.yaw = cam.targetYaw = videoRec.baseYaw + videoRec.introDur * 0.08 + smoothU * Math.PI * 2.0;
-        }
-        cam.pitch = cam.targetPitch = 0.12;
-        const recAspect = videoRec.width / Math.max(1, videoRec.height);
-        cam.dist = cam.targetDist = recAspect < 0.65 ? 25.2 : (recAspect < 0.9 ? 23.8 : (recAspect < 1.2 ? 22.8 : 21.8));
-
-        // Gentle studio audio fade-out in final 1.2s
+      if (videoRec.active && videoRec.mode === 'mediarecorder') {
+        const rt = Math.max(0, (now - videoRec.startTs) * 0.001);
+        renderExportFrameAtTime(rt, true);
         if (audioCtx && recMasterGain && rt > videoRec.duration - 1.3) {
           const fade = Math.max(0.01, (videoRec.duration - rt) / 1.3);
           recMasterGain.gain.setTargetAtTime(fade, audioCtx.currentTime, 0.06);
         }
-
-        // Update floating recording HUD (excluded from recorded video canvas!)
         const pct = Math.min(100, (rt / videoRec.duration) * 100);
         const phaseTxt = rt < videoRec.introDur ? '录制入场动画' : '录制 360° 旋转展示';
         document.getElementById('rec-text').textContent = `${phaseTxt}… ${Math.min(rt, videoRec.duration).toFixed(1)}s / ${videoRec.duration.toFixed(0)}s`;
         document.getElementById('rec-bar-fill').style.width = pct.toFixed(1) + '%';
+        if (rt >= videoRec.duration) finishVideoExport(false);
+        return;
+      }
+
+      // Audio-locked intro clock: waits cleanly during brief MP3 buffer / autoplay gate so audio & tree intro NEVER desync!
+      if (state.introWaitingForAudio) {
+        if (!musicPendingUnlock && now >= state.introSyncDeadline) {
+          state.introWaitingForAudio = false;
+          state.introStartTs = now;
+        }
+        state.introT = 0.04;
       } else {
-        const phaseTag = state.introT < 4.2 ? 0 : (state.introT < 8.6 ? 1 : (state.introT < 11.2 ? 2 : 3));
-        if (phaseTag !== lastIntroPhaseTag) {
-          lastIntroPhaseTag = phaseTag;
-          updateSceneStatusUI();
-        }
-        if (state.introT >= 11.8 && !state.introFinished) {
-          state.introFinished = true;
-          document.getElementById('stage-script').classList.add('visible');
-        }
-
-        // Morph spring
-        const diff = state.morphTarget - state.morph;
-        state.morphVel += diff * 22.0 * dt;
-        state.morphVel *= Math.pow(0.075, dt);
-        state.morph = Math.max(0, Math.min(1, state.morph + state.morphVel * dt));
-        if (Math.abs(diff) < 0.001 && Math.abs(state.morphVel) < 0.002) { state.morph = state.morphTarget; state.morphVel = 0; }
-
-        const focusGoal = state.focusedPhotoId ? 1 : 0;
-        state.focusProgress += (focusGoal - state.focusProgress) * Math.min(1, dt * 8.5);
-
-        // Smooth inertia & gentle rotation
-        if (!state.isDragging) {
-          if (Math.abs(cam.yawVel) > 0.0002 || Math.abs(cam.pitchVel) > 0.0002) {
-            cam.targetYaw += cam.yawVel;
-            cam.targetPitch = Math.max(-0.16, Math.min(0.60, cam.targetPitch + cam.pitchVel));
-            const damp = Math.pow(0.06, dt);
-            cam.yawVel *= damp; cam.pitchVel *= damp;
-          } else if (!state.focusedPhotoId && !state.handDetected) {
-            cam.targetYaw += (state.morph > 0.5 ? 0.12 : 0.16) * dt;
+        const activeAudio = customAudioEl || (!useOfflineSynthFallback ? trackAudioEl : null);
+        if (musicPlaying && !musicPendingUnlock && activeAudio && !activeAudio.paused && !state.introFinished && activeAudio.currentTime > 0.01 && activeAudio.currentTime < 14.2) {
+          const curIntro = (now - state.introStartTs) * 0.001;
+          if (Math.abs(curIntro - activeAudio.currentTime) > 0.14) {
+            state.introStartTs = now - activeAudio.currentTime * 1000;
           }
         }
-
-        cam.yaw += (cam.targetYaw - cam.yaw) * Math.min(1, dt * 8.5);
-        cam.pitch += (cam.targetPitch - cam.pitch) * Math.min(1, dt * 8.5);
-        cam.dist += (cam.targetDist - cam.dist) * Math.min(1, dt * 8.5);
+        state.introT = Math.max(0, (now - state.introStartTs) * 0.001);
       }
+
+      const phaseTag = state.introT < 4.2 ? 0 : (state.introT < 8.6 ? 1 : (state.introT < 11.2 ? 2 : 3));
+      if (phaseTag !== lastIntroPhaseTag) {
+        lastIntroPhaseTag = phaseTag;
+        updateSceneStatusUI();
+      }
+      if (state.introT >= 11.8 && !state.introFinished) {
+        state.introFinished = true;
+        document.getElementById('stage-script').classList.add('visible');
+      }
+
+      // Morph spring
+      const diff = state.morphTarget - state.morph;
+      state.morphVel += diff * 22.0 * dt;
+      state.morphVel *= Math.pow(0.075, dt);
+      state.morph = Math.max(0, Math.min(1, state.morph + state.morphVel * dt));
+      if (Math.abs(diff) < 0.001 && Math.abs(state.morphVel) < 0.002) { state.morph = state.morphTarget; state.morphVel = 0; }
+
+      const focusGoal = state.focusedPhotoId ? 1 : 0;
+      state.focusProgress += (focusGoal - state.focusProgress) * Math.min(1, dt * 8.5);
+
+      // Smooth inertia & gentle rotation
+      if (!state.isDragging) {
+        if (Math.abs(cam.yawVel) > 0.0002 || Math.abs(cam.pitchVel) > 0.0002) {
+          cam.targetYaw += cam.yawVel;
+          cam.targetPitch = Math.max(-0.16, Math.min(0.60, cam.targetPitch + cam.pitchVel));
+          const damp = Math.pow(0.06, dt);
+          cam.yawVel *= damp; cam.pitchVel *= damp;
+        } else if (!state.focusedPhotoId && !state.handDetected) {
+          cam.targetYaw += (state.morph > 0.5 ? 0.12 : 0.16) * dt;
+        }
+      }
+
+      cam.yaw += (cam.targetYaw - cam.yaw) * Math.min(1, dt * 8.5);
+      cam.pitch += (cam.targetPitch - cam.pitch) * Math.min(1, dt * 8.5);
+      cam.dist += (cam.targetDist - cam.dist) * Math.min(1, dt * 8.5);
+
+      renderSceneGL(time);
+      updateClickBursts();
+    }
+
+    function renderExportFrameAtTime(rt, drawToCanvas = true) {
+      state.introT = rt;
+      state.morph = 0; state.morphTarget = 0; state.morphVel = 0;
+      state.focusedPhotoId = null; state.focusProgress = 0;
+
+      // Deterministic cinematic camera choreography:
+      // 0..14s gentle majestic drift; 14..27s smooth full 360° (2*PI) orbit showcasing every photo!
+      if (rt <= videoRec.introDur) {
+        cam.yaw = cam.targetYaw = videoRec.baseYaw + rt * 0.08;
+      } else {
+        const u = Math.min(1, (rt - videoRec.introDur) / videoRec.orbitDur);
+        const smoothU = u * 0.65 + (u * u * (3.0 - 2.0 * u)) * 0.35;
+        cam.yaw = cam.targetYaw = videoRec.baseYaw + videoRec.introDur * 0.08 + smoothU * Math.PI * 2.0;
+      }
+      cam.pitch = cam.targetPitch = 0.12;
+      const recAspect = videoRec.width / Math.max(1, videoRec.height);
+      cam.dist = cam.targetDist = recAspect < 0.65 ? 25.2 : (recAspect < 0.9 ? 23.8 : (recAspect < 1.2 ? 22.8 : 21.8));
+
+      renderSceneGL(rt);
+
+      if (drawToCanvas && videoRec.ctx) {
+        const rc = videoRec.ctx, rw = videoRec.width, rh = videoRec.height;
+        rc.imageSmoothingEnabled = true;
+        rc.imageSmoothingQuality = 'high';
+        rc.drawImage(glCanvas, 0, 0, rw, rh);
+        const titleAlpha = Math.min(1, Math.max(0, (rt - 11.8) / 1.8));
+        if (titleAlpha > 0.01) {
+          const txt = (config.title || 'Merry Christmas').trim() || 'Merry Christmas';
+          const fontScale = rw < rh ? 0.072 : (rw === rh ? 0.062 : 0.068);
+          const fontPx = Math.max(18, Math.round(Math.min(rw, rh) * fontScale));
+          rc.save();
+          rc.globalAlpha = titleAlpha;
+          rc.font = `italic 600 ${fontPx}px "Snell Roundhand", "Brush Script MT", Georgia, "Times New Roman", serif`;
+          rc.textAlign = 'center';
+          rc.textBaseline = 'middle';
+          const ty = rh - Math.round(rh * (rw < rh ? 0.088 : 0.095));
+          const grad = rc.createLinearGradient(0, ty - fontPx * 0.5, 0, ty + fontPx * 0.5);
+          grad.addColorStop(0, '#fffef8');
+          grad.addColorStop(0.58, '#ffe199');
+          grad.addColorStop(1, '#f6ba48');
+          rc.shadowColor = 'rgba(0, 0, 0, 0.72)';
+          rc.shadowBlur = Math.round(fontPx * 0.22);
+          rc.shadowOffsetY = 2;
+          rc.fillStyle = 'rgba(0, 0, 0, 0.35)';
+          rc.fillText(txt, rw * 0.5, ty + 1);
+          rc.shadowOffsetY = 0;
+          rc.shadowColor = 'rgba(255, 207, 102, 0.76)';
+          rc.shadowBlur = Math.round(fontPx * 0.38);
+          rc.fillStyle = grad;
+          rc.fillText(txt, rw * 0.5, ty);
+          rc.restore();
+        }
+      }
+    }
+
+    function renderSceneGL(time) {
+      const th = THEMES[config.auroraTheme] || THEMES.ice;
 
       const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
       const target = [0, cam.targetY, 0];
@@ -4577,61 +4600,6 @@
       gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, bloomA[2].tex); gl.uniform1i(PROGS.composite.u.uBloom2, 3);
       gl.uniform1f(PROGS.composite.u.uSceneFade, sceneFade);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-      // Synchronous clean frame capture into offscreen MP4 recording canvas (with cursive title, ZERO UI buttons!)
-      if (videoRec.active && videoRec.ctx) {
-        const rc = videoRec.ctx, rw = videoRec.width, rh = videoRec.height;
-        rc.drawImage(glCanvas, 0, 0, rw, rh);
-        const titleAlpha = Math.min(1, Math.max(0, (state.introT - 11.8) / 1.8));
-        if (titleAlpha > 0.01) {
-          const txt = (config.title || 'Merry Christmas').trim() || 'Merry Christmas';
-          const fontScale = rw < rh ? 0.072 : (rw === rh ? 0.062 : 0.068);
-          const fontPx = Math.max(18, Math.round(Math.min(rw, rh) * fontScale));
-          rc.save();
-          rc.globalAlpha = titleAlpha;
-          rc.font = `italic 600 ${fontPx}px "Snell Roundhand", "Brush Script MT", Georgia, "Times New Roman", serif`;
-          rc.textAlign = 'center';
-          rc.textBaseline = 'middle';
-          const ty = rh - Math.round(rh * (rw < rh ? 0.088 : 0.095));
-          const grad = rc.createLinearGradient(0, ty - fontPx * 0.5, 0, ty + fontPx * 0.5);
-          grad.addColorStop(0, '#fffef8');
-          grad.addColorStop(0.58, '#ffe199');
-          grad.addColorStop(1, '#f6ba48');
-          rc.shadowColor = 'rgba(0, 0, 0, 0.72)';
-          rc.shadowBlur = Math.round(fontPx * 0.22);
-          rc.shadowOffsetY = 2;
-          rc.fillStyle = 'rgba(0, 0, 0, 0.35)';
-          rc.fillText(txt, rw * 0.5, ty + 1);
-          rc.shadowOffsetY = 0;
-          rc.shadowColor = 'rgba(255, 207, 102, 0.76)';
-          rc.shadowBlur = Math.round(fontPx * 0.38);
-          rc.fillStyle = grad;
-          rc.fillText(txt, rw * 0.5, ty);
-          rc.restore();
-        }
-        // Soft synced lyrics inside 27s MP4 video when enabled on a lyric track
-        const recLyric = getActiveLyricText();
-        if (recLyric) {
-          const lPx = Math.max(12, Math.round(Math.min(rw, rh) * (rw < rh ? 0.024 : 0.022)));
-          const ly = rh - Math.round(rh * (rw < rh ? 0.148 : 0.168));
-          rc.save();
-          rc.globalAlpha = 0.90;
-          rc.font = `italic 500 ${lPx}px Georgia, "Palatino Linotype", "PingFang SC", serif`;
-          rc.textAlign = 'center';
-          rc.textBaseline = 'middle';
-          rc.shadowColor = 'rgba(0, 0, 0, 0.85)';
-          rc.shadowBlur = Math.round(lPx * 0.55);
-          rc.fillStyle = '#fff5d8';
-          rc.fillText(recLyric, rw * 0.5, ly);
-          rc.restore();
-        }
-        if (state.introT >= videoRec.duration) {
-          finishVideoExport(false);
-        }
-      }
-
-      updateStageLyricUI();
-      updateClickBursts();
     }
 
     // =========================================================================
@@ -4829,13 +4797,39 @@
     trackAudioEl.volume = 0.78;
     let loadedTrackId = null;
 
+    trackAudioEl.addEventListener('playing', () => {
+      musicPendingUnlock = false;
+      hideAudioGate();
+      if (state.introWaitingForAudio) {
+        state.introWaitingForAudio = false;
+        state.introStartTs = performance.now() - (trackAudioEl.currentTime || 0) * 1000;
+        state.introT = trackAudioEl.currentTime || 0;
+      }
+      updateMusicUI();
+      renderMusicList();
+    });
+
     trackAudioEl.addEventListener('error', () => {
       if (!customAudioEl && musicPlaying && !useOfflineSynthFallback) {
         useOfflineSynthFallback = true;
+        if (state.introWaitingForAudio) {
+          state.introWaitingForAudio = false;
+          state.introStartTs = performance.now();
+        }
         showToast('当前离线环境未连网，已自动切至内置轻音乐播放');
         startActiveMusicSource(false);
       }
     });
+
+    function showAudioGate() {
+      const g = document.getElementById('audio-gate');
+      if (g) g.classList.add('visible');
+    }
+
+    function hideAudioGate() {
+      const g = document.getElementById('audio-gate');
+      if (g) g.classList.remove('visible');
+    }
 
     function ensureTrackAudioLoaded(resetTime = false) {
       const tr = TRACK_CATALOG.find((t) => t.id === config.musicTrack) || TRACK_CATALOG[0];
@@ -4848,37 +4842,6 @@
         try { trackAudioEl.currentTime = 0; } catch (e) {}
       }
       return tr;
-    }
-
-    let lastRenderedLyric = '';
-    function getActiveLyricText() {
-      if (config.showLyrics === false || customAudioEl || useOfflineSynthFallback || !musicPlaying || musicPendingUnlock) return '';
-      const tr = TRACK_CATALOG.find((t) => t.id === config.musicTrack);
-      if (!tr || !tr.lyrics || !tr.lyrics.length) return '';
-      const t = videoRec.active ? state.introT : (trackAudioEl.currentTime || 0);
-      let line = '';
-      for (let i = 0; i < tr.lyrics.length; i++) {
-        if (t >= tr.lyrics[i][0]) line = tr.lyrics[i][1];
-        else break;
-      }
-      return line;
-    }
-
-    function updateStageLyricUI() {
-      const el = document.getElementById('stage-lyric');
-      if (!el) return;
-      const hideMode = !!state.focusedPhotoId || state.morphTarget > 0.5 || videoRec.active;
-      el.classList.toggle('hidden-mode', hideMode);
-      const line = hideMode ? '' : getActiveLyricText();
-      if (line !== lastRenderedLyric) {
-        lastRenderedLyric = line;
-        if (line) {
-          el.textContent = '♪  ' + line;
-          el.classList.add('visible');
-        } else {
-          el.classList.remove('visible');
-        }
-      }
     }
 
     const NOTES = {
@@ -5112,8 +5075,6 @@
         list.appendChild(btn);
       });
       document.getElementById('btn-reset-music').style.display = customAudioEl ? 'inline-flex' : 'none';
-      const lyrBtn = document.getElementById('btn-toggle-lyrics');
-      if (lyrBtn) lyrBtn.textContent = config.showLyrics !== false ? '✨ 画面同步歌词：已开启' : '✨ 画面同步歌词：已关闭';
       document.getElementById('music-now-chip').textContent = (musicPlaying ? '♪ ' : '🎵 ') + getCurrentTrackDisplay();
     }
 
@@ -5122,6 +5083,14 @@
       trackAudioEl.pause();
       customMusicDataUrl = src; customMusicName = label;
       customAudioEl = new Audio(src); customAudioEl.loop = true; customAudioEl.volume = 0.72;
+      customAudioEl.addEventListener('playing', () => {
+        musicPendingUnlock = false;
+        hideAudioGate();
+        if (state.introWaitingForAudio) {
+          state.introWaitingForAudio = false;
+          state.introStartTs = performance.now() - (customAudioEl.currentTime || 0) * 1000;
+        }
+      });
       renderMusicList();
     }
 
@@ -5146,14 +5115,19 @@
         if (p && typeof p.then === 'function') {
           p.then(() => {
             musicPendingUnlock = false;
+            hideAudioGate();
             updateMusicUI();
             renderMusicList();
           }).catch(() => {
             if (isAutoStart) {
               musicPendingUnlock = true;
+              // Hold intro cleanly until user taps so music & 14s intro start in 0ms sync!
+              state.introWaitingForAudio = true;
+              showAudioGate();
             } else {
               musicPlaying = false;
               musicPendingUnlock = false;
+              hideAudioGate();
               updateMusicUI();
               renderMusicList();
               showToast('请再点一次播放音乐');
@@ -5164,13 +5138,25 @@
         initAudioEngine();
         if (audioCtx.state === 'running') {
           musicPendingUnlock = false;
+          hideAudioGate();
+          if (state.introWaitingForAudio) {
+            state.introWaitingForAudio = false;
+            state.introStartTs = performance.now();
+          }
           if (synthTimer) clearTimeout(synthTimer);
           scheduleNextNote();
         } else {
           musicPendingUnlock = true;
+          state.introWaitingForAudio = true;
+          showAudioGate();
           audioCtx.resume().then(() => {
             if (musicPlaying && !customAudioEl && useOfflineSynthFallback && audioCtx && audioCtx.state === 'running' && musicPendingUnlock) {
               musicPendingUnlock = false;
+              hideAudioGate();
+              if (state.introWaitingForAudio) {
+                state.introWaitingForAudio = false;
+                state.introStartTs = performance.now();
+              }
               if (synthTimer) clearTimeout(synthTimer);
               scheduleNextNote();
               updateMusicUI();
@@ -5183,7 +5169,13 @@
 
     function unlockDefaultMusicOnFirstGesture(ev) {
       if (!musicPlaying || !musicPendingUnlock) return;
-      if (ev && ev.target && ev.target.closest && ev.target.closest('#btn-music, #btn-music-playtoggle')) return;
+      if (ev && ev.target && ev.target.closest && ev.target.closest('#btn-music, #btn-music-playtoggle, #btn-audio-gate-mute')) return;
+      hideAudioGate();
+      const activeEl = customAudioEl || (!useOfflineSynthFallback ? (ensureTrackAudioLoaded(false), trackAudioEl) : null);
+      if (activeEl) {
+        try { activeEl.currentTime = 0; } catch (e) {}
+      }
+      state.introSyncDeadline = performance.now() + 2600;
       startActiveMusicSource(false);
     }
 
@@ -5193,6 +5185,11 @@
 
     function toggleMusic(forcePlay = null) {
       musicPlaying = forcePlay === null ? !musicPlaying : forcePlay;
+      hideAudioGate();
+      if (state.introWaitingForAudio && !musicPlaying) {
+        state.introWaitingForAudio = false;
+        state.introStartTs = performance.now();
+      }
       updateMusicUI();
       if (musicPlaying) {
         musicPendingUnlock = false;
@@ -5796,7 +5793,7 @@
       const params = new URLSearchParams();
       params.set('name', (config.title || 'Merry Christmas').trim() || 'Merry Christmas');
       params.set('theme', config.auroraTheme || 'ice');
-      params.set('music', config.musicTrack || 'all_i_want');
+      params.set('music', config.musicTrack || 'christmas_back_home');
       params.set('share', '1');
       return `${base}?${params.toString()}`;
     }
@@ -5843,7 +5840,6 @@
         title: config.title,
         auroraTheme: config.auroraTheme,
         musicTrack: config.musicTrack,
-        showLyrics: config.showLyrics !== false,
         shareMode: true,
         embeddedPhotos: photos.map((p) => ({ id: p.id, name: p.name, dataUrl: p.dataUrl })),
         embeddedMusic: customMusicDataUrl && customMusicDataUrl.length < 18 * 1024 * 1024 ? customMusicDataUrl : null,
@@ -5872,15 +5868,103 @@
       document.querySelectorAll('#mp4-quality-pills .theme-pill').forEach((b) => {
         b.classList.toggle('active', b.dataset.quality === videoRec.quality);
       });
+      document.querySelectorAll('#mp4-fps-pills .theme-pill').forEach((b) => {
+        b.classList.toggle('active', Number(b.dataset.fps) === videoRec.fps);
+      });
     }
 
-    // Detect best browser video codec (prefers native H.264 + AAC MP4!)
+    function hasWebCodecsMp4Engine() {
+      return typeof window.VideoEncoder === 'function' &&
+             typeof window.VideoFrame === 'function' &&
+             typeof window.Mp4Muxer !== 'undefined';
+    }
+
+    async function findBestWebCodecsVideoConfig(w, h, fps, bps) {
+      if (!hasWebCodecsMp4Engine()) return null;
+      const mbFrame = Math.ceil(w / 16) * Math.ceil(h / 16);
+      const mbSec = mbFrame * fps;
+      // Pick H.264 High Profile levels sufficient for target resolution & framerate (avoids blurry Baseline L3.0!)
+      const highCodecs = [];
+      if (mbFrame > 8192 || mbSec > 522240) {
+        highCodecs.push('avc1.640034', 'avc1.640033', 'avc1.4D0034', 'avc1.4D0033');
+      } else if (mbFrame > 3600 || mbSec > 245760) {
+        highCodecs.push('avc1.640033', 'avc1.64002A', 'avc1.640028', 'avc1.4D002A', 'avc1.4D0028');
+      } else {
+        highCodecs.push('avc1.64002A', 'avc1.640028', 'avc1.64001F', 'avc1.4D0028', 'avc1.42E028');
+      }
+      const accels = ['prefer-hardware', 'no-preference'];
+      for (const hw of accels) {
+        for (const codec of highCodecs) {
+          const cfg = {
+            codec,
+            width: w,
+            height: h,
+            bitrate: bps,
+            framerate: fps,
+            hardwareAcceleration: hw,
+            latencyMode: 'quality',
+            bitrateMode: 'variable',
+            avc: { format: 'avc' }
+          };
+          try {
+            const sup = await VideoEncoder.isConfigSupported(cfg);
+            if (sup && sup.supported) return cfg;
+          } catch (e) {}
+        }
+      }
+      return null;
+    }
+
+    async function findBestWebCodecsAudioConfig() {
+      if (typeof window.AudioEncoder !== 'function' || typeof window.AudioData !== 'function') return null;
+      const candidates = [
+        { codec: 'mp4a.40.2', muxCodec: 'aac', sampleRate: 48000, numberOfChannels: 2, bitrate: 192000 },
+        { codec: 'opus', muxCodec: 'opus', sampleRate: 48000, numberOfChannels: 2, bitrate: 160000 }
+      ];
+      for (const c of candidates) {
+        try {
+          const sup = await AudioEncoder.isConfigSupported({
+            codec: c.codec, sampleRate: c.sampleRate, numberOfChannels: c.numberOfChannels, bitrate: c.bitrate
+          });
+          if (sup && sup.supported) return c;
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    async function renderOfflineExportAudioPCM(durationSec, sampleRate = 48000) {
+      const tr = TRACK_CATALOG.find((t) => t.id === config.musicTrack) || TRACK_CATALOG[0];
+      const audioSrc = customMusicDataUrl || getTrackAudioUrl(tr.file);
+      const resp = await fetch(audioSrc, { mode: 'cors' });
+      if (!resp.ok) throw new Error('audio_fetch_' + resp.status);
+      const rawBuf = await resp.arrayBuffer();
+      const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      const decodeCtx = new OfflineCtx(2, 4800, sampleRate);
+      const decoded = await decodeCtx.decodeAudioData(rawBuf);
+
+      const totalSamples = Math.ceil(durationSec * sampleRate);
+      const offline = new OfflineCtx(2, totalSamples, sampleRate);
+      const src = offline.createBufferSource();
+      src.buffer = decoded;
+      src.loop = true;
+      const gain = offline.createGain();
+      gain.gain.setValueAtTime(0.92, 0);
+      gain.gain.setValueAtTime(0.92, Math.max(0, durationSec - 1.3));
+      gain.gain.linearRampToValueAtTime(0.001, durationSec);
+      src.connect(gain);
+      gain.connect(offline.destination);
+      src.start(0);
+      return await offline.startRendering();
+    }
+
+    // Fallback MediaRecorder format selector (High Profile first!)
     function pickSupportedVideoFormat() {
       if (typeof window.MediaRecorder === 'undefined') return null;
       const list = [
-        { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4', label: '原生 MP4 (H.264 + AAC)' },
-        { mime: 'video/mp4;codecs=avc1.4D401E,mp4a.40.2', ext: 'mp4', label: '原生 MP4 (H.264 + AAC)' },
-        { mime: 'video/mp4;codecs=h264,aac', ext: 'mp4', label: '原生 MP4 (H.264 + AAC)' },
+        { mime: 'video/mp4;codecs=avc1.640033,mp4a.40.2', ext: 'mp4', label: 'MP4 (H.264 High + AAC)' },
+        { mime: 'video/mp4;codecs=avc1.64002A,mp4a.40.2', ext: 'mp4', label: 'MP4 (H.264 High + AAC)' },
+        { mime: 'video/mp4;codecs=avc1.4D4028,mp4a.40.2', ext: 'mp4', label: 'MP4 (H.264 Main + AAC)' },
+        { mime: 'video/mp4;codecs=h264,aac', ext: 'mp4', label: 'MP4 (H.264 + AAC)' },
         { mime: 'video/mp4', ext: 'mp4', label: '原生 MP4' },
         { mime: 'video/webm;codecs=vp9,opus', ext: 'webm', label: 'WebM (VP9 + Opus)' },
         { mime: 'video/webm;codecs=vp8,opus', ext: 'webm', label: 'WebM (VP8 + Opus)' },
@@ -5897,40 +5981,38 @@
     function updateMp4CodecBadge() {
       const badge = document.getElementById('mp4-codec-badge');
       const spec = getVideoExportSpec();
+      const bpsMbps = (spec.bps / 1000000).toFixed(0);
+      if (hasWebCodecsMp4Engine()) {
+        badge.className = 'codec-badge';
+        const hint = spec.heavy ? ' · 2K/4K 逐帧渲染耗时较长但零掉帧' : ' · 零掉帧零卡顿';
+        badge.textContent = `✓ 高画质离屏引擎就绪（H.264 High · ${bpsMbps} Mbps）· ${spec.label} · 含同步配乐${hint}`;
+        return;
+      }
       const fmt = pickSupportedVideoFormat();
-      const dimLabel = spec.label;
-      const perfHint = spec.heavy ? '（2K/4K 较吃显卡，手机如卡顿可改选 1080p/720p）' : '';
       if (!fmt) {
         badge.className = 'codec-badge warn';
-        badge.textContent = '⚠ 当前浏览器不支持网页直接录屏（如微信/小红书内置浏览器），请点击右上角用 Safari / Chrome / Edge 打开即可导出 MP4。';
-      } else if (fmt.ext === 'mp4') {
-        badge.className = 'codec-badge';
-        badge.textContent = `✓ 支持${fmt.label}直接保存 · 规格 ${dimLabel} · 含声音${perfHint}`;
+        badge.textContent = '⚠ 当前浏览器不支持网页视频导出（如微信/小红书内置浏览器），请点击右上角用 Safari / Chrome / Edge 打开即可导出高清 MP4。';
       } else {
         badge.className = 'codec-badge warn';
-        badge.textContent = `当前浏览器暂不支持原生 MP4 编码，将导出 ${fmt.label}（${dimLabel}）${perfHint}；使用最新版 Chrome / Edge / Safari 可直接保存 MP4。`;
+        badge.textContent = `将使用兼容模式导出 ${fmt.label}（${spec.label}）；使用最新版 Chrome / Edge / Safari 可启用 60fps 零掉帧高清引擎。`;
       }
     }
 
-    function startVideoExport() {
+    async function startVideoExport() {
       if (videoRec.active) return;
-      const fmt = pickSupportedVideoFormat();
-      if (!fmt) {
-        showToast('当前环境不支持录屏，请用 Chrome / Edge / Safari 打开导出');
-        return;
-      }
 
       closeAllDrawers();
       clearFocusPhoto();
+      hideAudioGate();
       if (state.handActive) stopGestureControl();
 
       const spec = getVideoExportSpec();
       const recW = spec.w;
       const recH = spec.h;
+      const fps = spec.fps;
 
       videoRec.width = recW;
       videoRec.height = recH;
-      videoRec.ext = fmt.ext;
       videoRec.cancelled = false;
       videoRec.chunks = [];
       videoRec.wasPlayingBefore = musicPlaying;
@@ -5946,16 +6028,181 @@
       magicBursts.length = 0;
       fxCtx.clearRect(0, 0, viewW, viewH);
 
-      // Resize WebGL render targets cleanly to exact video dimensions (safely clamped to GPU MAX_TEXTURE_SIZE for 4K!)
+      // Supersample 1.5x for <=720p for extra crisp edges; native 1:1 for 1080p/2K/4K (safely clamped to GPU MAX_TEXTURE_SIZE!)
       const maxGl = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096, gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) || 4096);
-      const glScale = Math.min(1, maxGl / Math.max(recW, recH));
+      const wantSsaa = Math.max(recW, recH) <= 1280 ? 1.5 : 1.0;
+      const glScale = Math.min(wantSsaa, maxGl / Math.max(recW, recH));
       const glW = Math.max(64, Math.floor((recW * glScale) / 2) * 2);
       const glH = Math.max(64, Math.floor((recH * glScale) / 2) * 2);
       viewW = glW; viewH = glH; dpr = 1;
       glCanvas.width = glW; glCanvas.height = glH;
       rebuildRenderTargets();
 
-      // Prepare clean audio stream from Web Audio master bus (synth OR imported MP3)
+      // Pause live audio during offline rendering (offline renderer encodes crystal-clear PCM directly!)
+      if (synthTimer) { clearTimeout(synthTimer); synthTimer = null; }
+      if (customAudioEl) customAudioEl.pause();
+      trackAudioEl.pause();
+
+      // Path 1 (PRIMARY): Deterministic Offline Frame-by-Frame WebCodecs H.264 High + AAC/Opus MP4!
+      const vCfg = await findBestWebCodecsVideoConfig(recW, recH, fps, spec.bps);
+      if (vCfg && typeof window.Mp4Muxer !== 'undefined') {
+        videoRec.active = true;
+        videoRec.mode = 'webcodecs';
+        document.body.classList.add('recording-video');
+        document.getElementById('rec-hud').classList.add('visible');
+        document.getElementById('rec-bar-fill').style.width = '0%';
+        document.getElementById('rec-text').textContent = `准备高清离屏渲染（${spec.quality} · ${fps}fps）…`;
+
+        let vEncoder = null, aEncoder = null;
+        try {
+          let audioBuf = null;
+          const aCfg = await findBestWebCodecsAudioConfig();
+          if (aCfg) {
+            document.getElementById('rec-text').textContent = '正在解码同步配乐音轨…';
+            try {
+              audioBuf = await renderOfflineExportAudioPCM(videoRec.duration, aCfg.sampleRate);
+            } catch (ae) {
+              console.warn('Offline audio decode skipped:', ae);
+              audioBuf = null;
+            }
+          }
+          if (videoRec.cancelled) { restoreAfterVideoExport(); showToast('已取消视频导出'); return; }
+
+          const target = new window.Mp4Muxer.ArrayBufferTarget();
+          const muxerOpts = {
+            target,
+            video: { codec: 'avc', width: recW, height: recH },
+            fastStart: 'in-memory',
+            firstTimestampBehavior: 'offset'
+          };
+          if (audioBuf && aCfg) {
+            muxerOpts.audio = { codec: aCfg.muxCodec, numberOfChannels: aCfg.numberOfChannels, sampleRate: aCfg.sampleRate };
+          }
+          const muxer = new window.Mp4Muxer.Muxer(muxerOpts);
+
+          // Encode full 27s studio audio offline first (~0.2s, sample-accurate 0ms sync!)
+          if (audioBuf && aCfg) {
+            let aErr = null;
+            aEncoder = new AudioEncoder({
+              output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
+              error: (err) => { aErr = err; }
+            });
+            aEncoder.configure({
+              codec: aCfg.codec,
+              sampleRate: aCfg.sampleRate,
+              numberOfChannels: aCfg.numberOfChannels,
+              bitrate: aCfg.bitrate
+            });
+            const ch0 = audioBuf.getChannelData(0);
+            const ch1 = audioBuf.numberOfChannels > 1 ? audioBuf.getChannelData(1) : ch0;
+            const chunkSize = 1024;
+            for (let off = 0; off < audioBuf.length; off += chunkSize) {
+              if (videoRec.cancelled || aErr) break;
+              const n = Math.min(chunkSize, audioBuf.length - off);
+              const planar = new Float32Array(n * 2);
+              planar.set(ch0.subarray(off, off + n), 0);
+              planar.set(ch1.subarray(off, off + n), n);
+              const aData = new AudioData({
+                format: 'f32-planar',
+                sampleRate: aCfg.sampleRate,
+                numberOfFrames: n,
+                numberOfChannels: 2,
+                timestamp: Math.round((off / aCfg.sampleRate) * 1e6),
+                data: planar
+              });
+              aEncoder.encode(aData);
+              aData.close();
+              if (aEncoder.encodeQueueSize > 16) await new Promise((r) => setTimeout(r, 2));
+            }
+            if (!videoRec.cancelled && !aErr) await aEncoder.flush();
+            try { aEncoder.close(); } catch (e) {}
+            aEncoder = null;
+            if (aErr) throw aErr;
+          }
+
+          if (videoRec.cancelled) { restoreAfterVideoExport(); showToast('已取消视频导出'); return; }
+
+          // Encode every single deterministic frame 0..totalFrames-1 at exact 1/fps step!
+          let vErr = null;
+          vEncoder = new VideoEncoder({
+            output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+            error: (err) => { vErr = err; }
+          });
+          vEncoder.configure(vCfg);
+
+          const totalFrames = Math.round(videoRec.duration * fps);
+          videoRec.baseYaw = 0.28;
+          const yieldEvery = (recW * recH >= 2000000) ? 1 : 2;
+
+          for (let i = 0; i < totalFrames; i++) {
+            if (videoRec.cancelled || vErr) break;
+            while (vEncoder.encodeQueueSize > 4 && !videoRec.cancelled && !vErr) {
+              await new Promise((r) => setTimeout(r, 4));
+            }
+            if (videoRec.cancelled || vErr) break;
+
+            const simTime = i / fps;
+            renderExportFrameAtTime(simTime, true);
+
+            const vFrame = new VideoFrame(videoRec.canvas, {
+              timestamp: Math.round((i * 1e6) / fps),
+              duration: Math.round(1e6 / fps)
+            });
+            vEncoder.encode(vFrame, { keyFrame: i % (fps * 2) === 0 });
+            vFrame.close();
+
+            if (i % yieldEvery === 0 || i === totalFrames - 1) {
+              const pct = ((i + 1) / totalFrames) * 100;
+              const phaseTxt = simTime < videoRec.introDur ? '高清渲染入场动画' : '高清渲染 360° 展示';
+              document.getElementById('rec-text').textContent = `${phaseTxt} (${fps}fps)… ${pct.toFixed(0)}% (${i + 1}/${totalFrames})`;
+              document.getElementById('rec-bar-fill').style.width = pct.toFixed(1) + '%';
+              await new Promise((r) => setTimeout(r, 0));
+            }
+          }
+
+          if (videoRec.cancelled) {
+            try { vEncoder.close(); } catch (e) {}
+            restoreAfterVideoExport();
+            showToast('已取消高清视频导出');
+            return;
+          }
+          if (vErr) throw vErr;
+
+          document.getElementById('rec-text').textContent = '正在封装无损高码率 MP4 文件…';
+          await vEncoder.flush();
+          vEncoder.close();
+          vEncoder = null;
+          muxer.finalize();
+
+          const blob = new Blob([target.buffer], { type: 'video/mp4' });
+          const fileName = makeExportFileName('mp4');
+          restoreAfterVideoExport();
+
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = fileName;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 10000);
+          const sizeMb = (blob.size / (1024 * 1024)).toFixed(1);
+          showToast(`🎬 高清无卡顿 MP4 已保存《${fileName}》（${sizeMb} MB · ${fps}fps）`);
+          return;
+        } catch (wcErr) {
+          console.warn('WebCodecs offline export fallback to MediaRecorder:', wcErr);
+          try { vEncoder && vEncoder.close(); } catch (e) {}
+          try { aEncoder && aEncoder.close(); } catch (e) {}
+          videoRec.active = false;
+          videoRec.mode = 'idle';
+        }
+      }
+
+      // Path 2 (FALLBACK for older browsers without WebCodecs): High-Profile MediaRecorder
+      const fmt = pickSupportedVideoFormat();
+      if (!fmt) {
+        restoreAfterVideoExport();
+        showToast('当前环境不支持视频导出，请用 Chrome / Edge / Safari 打开');
+        return;
+      }
+
       initAudioEngine();
       if (audioCtx.state === 'suspended') audioCtx.resume();
       if (recMasterGain) {
@@ -5967,13 +6214,11 @@
         const recEl = customAudioEl || (ensureTrackAudioLoaded(false), trackAudioEl);
         if (recEl === customAudioEl) trackAudioEl.pause();
         connectAudioElToBus(recEl);
-        if (synthTimer) { clearTimeout(synthTimer); synthTimer = null; }
         try { recEl.currentTime = 0; } catch (e) {}
         musicPlaying = true;
         musicPendingUnlock = false;
-        recEl.play().catch(() => {});
+        await recEl.play().catch(() => {});
       } else {
-        if (synthTimer) { clearTimeout(synthTimer); synthTimer = null; }
         stepIdx = 0;
         musicPlaying = true;
         musicPendingUnlock = false;
@@ -5981,10 +6226,9 @@
       }
       updateMusicUI();
 
-      // Merge video track + audio track into single MediaStream
       let vStream;
       try {
-        vStream = videoRec.canvas.captureStream(30);
+        vStream = videoRec.canvas.captureStream(fps);
       } catch (e) {
         restoreAfterVideoExport();
         showToast('当前浏览器不支持画布录屏，请换 Chrome / Edge / Safari 重试');
@@ -5996,7 +6240,7 @@
       }
       const combined = new MediaStream(tracks);
 
-      const recOpts = { videoBitsPerSecond: spec.bps, audioBitsPerSecond: 128000 };
+      const recOpts = { videoBitsPerSecond: spec.bps, audioBitsPerSecond: 192000 };
       if (fmt.mime) recOpts.mimeType = fmt.mime;
 
       let recorder;
@@ -6034,7 +6278,7 @@
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 8000);
         const sizeMb = (blob.size / (1024 * 1024)).toFixed(1);
-        showToast(`🎬 视频已保存《${fileName}》（${sizeMb} MB，含入场动画与音乐）`);
+        showToast(`🎬 视频已保存《${fileName}》（${sizeMb} MB）`);
       };
 
       document.body.classList.add('recording-video');
@@ -6043,11 +6287,13 @@
       videoRec.baseYaw = 0.28;
       videoRec.startTs = performance.now();
       videoRec.active = true;
+      videoRec.mode = 'mediarecorder';
       recorder.start(250);
     }
 
     function restoreAfterVideoExport() {
       videoRec.active = false;
+      videoRec.mode = 'idle';
       videoRec.recorder = null;
       document.body.classList.remove('recording-video');
       document.getElementById('rec-hud').classList.remove('visible');
@@ -6056,14 +6302,18 @@
         recMasterGain.gain.cancelScheduledValues(audioCtx.currentTime);
         recMasterGain.gain.setValueAtTime(1.0, audioCtx.currentTime);
       }
-      if (!videoRec.wasPlayingBefore && musicPlaying) {
+      if (videoRec.wasPlayingBefore) {
+        musicPlaying = true;
+        startActiveMusicSource(false);
+      } else if (musicPlaying) {
         musicPlaying = false;
         if (synthTimer) { clearTimeout(synthTimer); synthTimer = null; }
         if (customAudioEl) customAudioEl.pause();
         trackAudioEl.pause();
-        updateMusicUI();
       }
+      updateMusicUI();
       resizeAll();
+      state.introWaitingForAudio = false;
       state.introStartTs = performance.now() - 14000;
       state.introT = 14.0;
       state.introFinished = true;
@@ -6074,8 +6324,11 @@
 
     function finishVideoExport(cancelled) {
       if (!videoRec.active) return;
-      videoRec.active = false;
       videoRec.cancelled = !!cancelled;
+      if (videoRec.mode === 'webcodecs') {
+        return; // offline loop checks videoRec.cancelled and cleans up cleanly
+      }
+      videoRec.active = false;
       if (videoRec.recorder && videoRec.recorder.state !== 'inactive') {
         try { videoRec.recorder.stop(); } catch (e) { restoreAfterVideoExport(); }
       } else {
@@ -6179,6 +6432,24 @@
         });
       });
 
+      document.querySelectorAll('#mp4-fps-pills .theme-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          videoRec.fps = Number(btn.dataset.fps) === 30 ? 30 : 60;
+          syncMp4ExportPills();
+          updateMp4CodecBadge();
+        });
+      });
+
+      document.getElementById('btn-audio-gate-mute').addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleMusic(false);
+      });
+
+      document.getElementById('audio-gate').addEventListener('click', (e) => {
+        if (e.target.closest('#btn-audio-gate-mute')) return;
+        unlockDefaultMusicOnFirstGesture(e);
+      });
+
       document.getElementById('btn-export-mp4').addEventListener('click', startVideoExport);
       document.getElementById('btn-rec-cancel').addEventListener('click', () => finishVideoExport(true));
       document.getElementById('btn-copy-share-url').addEventListener('click', copyCustomShareUrl);
@@ -6266,14 +6537,6 @@
         });
       });
 
-      document.getElementById('btn-toggle-lyrics').addEventListener('click', () => {
-        config.showLyrics = config.showLyrics === false;
-        saveConfig();
-        renderMusicList();
-        updateStageLyricUI();
-        showToast(config.showLyrics ? '✨ 已开启同步歌词显示' : '已关闭画面歌词');
-      });
-
       const musicInput = document.getElementById('music-file-input');
       document.getElementById('btn-upload-music').addEventListener('click', () => musicInput.click());
       musicInput.addEventListener('change', (e) => {
@@ -6308,13 +6571,11 @@
       renderAlbumGrid();
       updateSceneStatusUI();
       updateMusicUI();
-      // Music ON by default (attempts immediate autoplay; unlocks seamlessly on first touch/click if browser blocks autoplay)
+      // Pre-load & immediately attempt synced playback of Christmas Back Home (holds intro clock until audio starts so 0ms desync!)
+      ensureTrackAudioLoaded(true);
+      state.introWaitingForAudio = true;
+      state.introSyncDeadline = performance.now() + 2600;
       startActiveMusicSource(true);
-      if (IS_SHARE_MODE) {
-        setTimeout(() => {
-          if (musicPlaying && musicPendingUnlock) showToast('轻触画面任意位置即可发声 · 右上角 🎵 可开关音乐 · ✋ 开启手势');
-        }, 1600);
-      }
       requestAnimationFrame(renderFrame);
     }
 
