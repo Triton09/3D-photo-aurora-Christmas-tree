@@ -6,6 +6,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>星尘极光圣诞树 · 电脑版</title>
+  <meta name="description" content="上传自定义照片、自选圣诞音乐，支持手势控制，一键导出 27 秒 9:16 小红书竖屏 / 16:9 横屏 MP4 视频与纯净分享链接。" />
+  <meta name="theme-color" content="#02050d" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="星尘极光圣诞树 · 3D 粒子圣诞树在线制作" />
+  <meta property="og:description" content="把你的照片挂进 3D 冰蓝粒子圣诞树，支持手势交互与 27 秒纯净 MP4 视频导出。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23051324'/%3E%3Cpath d='M32 6 L36.5 27.5 L58 32 L36.5 36.5 L32 58 L27.5 36.5 L6 32 L27.5 27.5 Z' fill='%23ffcf66'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23ffffff'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg-deep: #02050d;
@@ -434,20 +440,107 @@
 
     .format-tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
     }
 
     .format-tab {
-      padding: 9px 10px;
+      padding: 8px 4px;
       border-radius: 10px;
       border: 1px solid rgba(170, 240, 255, 0.22);
       background: rgba(255, 255, 255, 0.04);
       color: var(--text-soft);
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
       transition: all 0.2s ease;
+    }
+
+    .ratio-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .quality-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .ratio-pills .theme-pill,
+    .quality-pills .theme-pill {
+      padding: 7px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      line-height: 1.25;
+      font-size: 12px;
+    }
+
+    .pill-sub {
+      font-size: 10px;
+      opacity: 0.72;
+      font-weight: 400;
+    }
+
+    .share-url-box {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(170, 240, 255, 0.24);
+      background: rgba(2, 10, 20, 0.72);
+      color: var(--ice);
+      font-size: 11.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .inapp-banner {
+      position: fixed;
+      top: calc(10px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 88;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(8, 22, 40, 0.94);
+      border: 1px solid rgba(255, 207, 102, 0.55);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #fff3d6;
+      font-size: 11.5px;
+      line-height: 1.4;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.52);
+      max-width: 94vw;
+    }
+
+    .inapp-banner.visible { display: flex; }
+
+    .inapp-close {
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    body.share-mode .inapp-banner,
+    body.recording-video .inapp-banner {
+      display: none !important;
     }
 
     .format-tab.active {
@@ -823,6 +916,7 @@
 
     .drawer-body {
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       touch-action: pan-y;
@@ -1799,17 +1893,18 @@
     </div>
   </aside>
 
-  <!-- Drawer 4: Dedicated First-Level Export (HTML Pure Share Mode OR 27s MP4 Video!) -->
+  <!-- Drawer 4: Dedicated First-Level Export (27s MP4 Video / Custom Share Link / Pure Share HTML!) -->
   <aside class="drawer" id="drawer-export" aria-label="导出">
     <div class="sheet-handle"></div>
     <div class="drawer-header">
-      <h2 class="drawer-title">导出分享作品</h2>
+      <h2 class="drawer-title">导出与分享</h2>
       <button class="drawer-close" data-close-drawer>&times;</button>
     </div>
     <div class="drawer-body">
       <div class="format-tabs">
-        <button class="format-tab active" id="tab-export-html" data-export-tab="html">🌐 导出 HTML</button>
-        <button class="format-tab" id="tab-export-mp4" data-export-tab="mp4">🎬 导出 MP4 视频</button>
+        <button class="format-tab active" id="tab-export-mp4" data-export-tab="mp4">🎬 导出 MP4</button>
+        <button class="format-tab" id="tab-export-link" data-export-tab="link">🔗 专属链接</button>
+        <button class="format-tab" id="tab-export-html" data-export-tab="html">🌐 离线 HTML</button>
       </div>
 
       <div class="export-summary-card">
@@ -1831,27 +1926,29 @@
         </div>
       </div>
 
-      <!-- Pane A: Pure Share HTML -->
-      <div class="export-pane active" id="pane-export-html">
+      <!-- Pane A: 27s Pure Video MP4 (Default for Xiaohongshu Web Tool!) -->
+      <div class="export-pane active" id="pane-export-mp4">
         <p class="drawer-note">
-          <strong>纯净分享模式：</strong>导出的 HTML 会自动去掉相册、换歌、主题、导出等所有操作框，只保留完整圣诞树、自定义照片、底部文字、背景音乐，以及右上角极简的 <strong>🎵 音乐</strong> 和 <strong>✋ 手势</strong> 两个小图标。
+          <strong>纯净无框视频（约 27 秒）：</strong>自动录制完整 <strong>14 秒粒子建树入场 + 13 秒 360° 完整旋转</strong>展示全部自定义照片，同步保留底部金色文字与当前背景音乐，画面不含任何操作按钮。
         </p>
-        <div class="save-meta-row">
-          <span>预计 HTML 文件体积</span>
-          <span id="export-sum-size" style="color:var(--gold-bright);">约 0.40 MB</span>
+        <div class="form-group" id="mp4-ratio-group">
+          <span class="form-label">画面比例</span>
+          <div class="ratio-pills" id="mp4-ratio-pills">
+            <button class="theme-pill" data-ratio="9:16"><span>9:16</span><span class="pill-sub">竖屏</span></button>
+            <button class="theme-pill active" data-ratio="16:9"><span>16:9</span><span class="pill-sub">横屏</span></button>
+            <button class="theme-pill" data-ratio="3:4"><span>3:4</span><span class="pill-sub">竖图</span></button>
+            <button class="theme-pill" data-ratio="1:1"><span>1:1</span><span class="pill-sub">方形</span></button>
+          </div>
         </div>
-      </div>
-
-      <!-- Pane B: 27s Pure Video MP4 -->
-      <div class="export-pane" id="pane-export-mp4">
-        <p class="drawer-note">
-          <strong>纯净无框视频（约 27 秒）：</strong>自动录制完整 <strong>14 秒粒子建树入场 + 13 秒 360° 完整旋转</strong>展示全部照片，同步保留底部金色文字与当前背景音乐，画面中不含任何操作按钮。
-        </p>
-        <div class="form-group" id="mp4-res-group">
-          <span class="form-label">视频清晰度与比例</span>
-          <div class="theme-pills" id="mp4-res-pills">
-            <button class="theme-pill active" data-res="hd">1280×720（16:9 流畅）</button>
-            <button class="theme-pill" data-res="fhd">1920×1080（16:9 超清）</button>
+        <div class="form-group" id="mp4-quality-group">
+          <span class="form-label">视频清晰度（360p ~ 4K）</span>
+          <div class="quality-pills" id="mp4-quality-pills">
+            <button class="theme-pill" data-quality="360p"><span>360p</span><span class="pill-sub">极速轻量</span></button>
+            <button class="theme-pill" data-quality="480p"><span>480p</span><span class="pill-sub">标清</span></button>
+            <button class="theme-pill active" data-quality="720p"><span>720p</span><span class="pill-sub">高清推荐</span></button>
+            <button class="theme-pill" data-quality="1080p"><span>1080p</span><span class="pill-sub">全高清</span></button>
+            <button class="theme-pill" data-quality="2K"><span>2K</span><span class="pill-sub">1440p</span></button>
+            <button class="theme-pill" data-quality="4K"><span>4K</span><span class="pill-sub">2160p</span></button>
           </div>
         </div>
         <div class="codec-badge" id="mp4-codec-badge">正在检测浏览器视频编码能力…</div>
@@ -1859,17 +1956,52 @@
           提示：导出为 1:1 实时录制（约需等待 27 秒），录制期间请保持在当前页面不要切后台，完成后自动保存视频。
         </p>
       </div>
+
+      <!-- Pane B: Instant Custom Share Link -->
+      <div class="export-pane" id="pane-export-link">
+        <p class="drawer-note">
+          <strong>专属纯净网址：</strong>自动带上你的<strong>底部祝福语、主题配色与选中曲目</strong>，好友点开即直接进入纯净观赏模式（右上角仅留 <strong>🎵 音乐</strong> 和 <strong>✋ 手势</strong> 两个小图标）。
+        </p>
+        <div class="form-group">
+          <span class="form-label">你的专属分享网址</span>
+          <input class="share-url-box" id="share-url-input" type="text" readonly value="" />
+        </div>
+        <p class="drawer-note">
+          🔒 隐私说明：您的本地照片仅在当前设备浏览器中处理，不会上传任何服务器。如需把<strong>自定义照片</strong>发给好友，请使用「导出 MP4」或「离线 HTML」。
+        </p>
+      </div>
+
+      <!-- Pane C: Pure Share Offline HTML -->
+      <div class="export-pane" id="pane-export-html">
+        <p class="drawer-note">
+          <strong>离线单文件纯净版：</strong>把你修改后的<strong>全部照片、本地 MP3、配色与文字</strong>打包成一个独立 HTML 文件，打开后自动去掉所有操作框，仅保留 <strong>🎵 音乐</strong> 与 <strong>✋ 手势</strong> 两个小图标。
+        </p>
+        <div class="save-meta-row">
+          <span>预计 HTML 文件体积</span>
+          <span id="export-sum-size" style="color:var(--gold-bright);">约 0.40 MB</span>
+        </div>
+      </div>
     </div>
     <div class="drawer-footer">
-      <div id="footer-export-html" style="display:flex;flex-direction:column;gap:8px;">
+      <div id="footer-export-mp4" style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn-save-highlight" id="btn-export-mp4">🎬 开始录制并导出 MP4（27 秒）</button>
+      </div>
+      <div id="footer-export-link" style="display:none;flex-direction:column;gap:8px;">
+        <button class="btn-save-highlight" id="btn-copy-share-url">📋 一键复制专属分享链接</button>
+        <button class="btn-secondary" id="btn-native-share-url" style="display:none;">📤 调用系统分享链接</button>
+      </div>
+      <div id="footer-export-html" style="display:none;flex-direction:column;gap:8px;">
         <button class="btn-save-highlight" id="btn-export-html">💾 保存纯净分享版 HTML</button>
         <button class="btn-secondary" id="btn-share-album-html" style="display:none;">📤 直接分享 HTML 给好友</button>
       </div>
-      <div id="footer-export-mp4" style="display:none;flex-direction:column;gap:8px;">
-        <button class="btn-save-highlight" id="btn-export-mp4">🎬 开始录制并导出 MP4（27 秒）</button>
-      </div>
     </div>
   </aside>
+
+  <!-- In-App Browser Guidance Banner (WeChat / Xiaohongshu / QQ) -->
+  <div class="inapp-banner" id="inapp-banner">
+    <span>✨ 建议点击右上角「···」选择在 Safari / 系统浏览器打开，体验更流畅的 MP4 导出与手势控制</span>
+    <button class="inapp-close" id="btn-inapp-close" aria-label="关闭提示">&times;</button>
+  </div>
 
   <!-- Live Video Recording Progress Bar (overlay excluded from recorded canvas!) -->
   <div class="rec-hud" id="rec-hud">
@@ -1934,12 +2066,27 @@
   (function () {
     'use strict';
 
-    const EDITION = 'desktop'; // 'desktop' | 'mobile'
+    const EDITION = 'desktop'; // 'web' | 'desktop' | 'mobile'
     const CLEAN_HTML_SNAPSHOT = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
     const BASE_HTML_BYTES = CLEAN_HTML_SNAPSHOT.replace(
       /(<script id="aurora-preset-data" type="application\/json">)[\s\S]*?(<\/script>)/,
       '$1{}$2'
     ).length;
+
+    const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const IS_TOUCH_MOBILE_UA = IS_IOS || /Android|Mobile|HarmonyOS/i.test(navigator.userAgent);
+    const IS_MOBILE = EDITION === 'mobile' || (EDITION === 'web' && (IS_TOUCH_MOBILE_UA || window.innerWidth <= 768)) || (EDITION === 'desktop' && IS_TOUCH_MOBILE_UA);
+    const IS_INAPP_BROWSER = /MicroMessenger|xhsminiapp|RedNote|discover\/|QQ\/|Weibo|Aweme|BytedanceWebview/i.test(navigator.userAgent);
+
+    function syncResponsiveLayout() {
+      const narrow = EDITION === 'mobile'
+        ? true
+        : (EDITION === 'desktop' ? window.innerWidth <= 680 : (IS_TOUCH_MOBILE_UA || window.innerWidth <= 768));
+      document.body.classList.toggle('mobile-edition', narrow);
+      document.body.classList.toggle('desktop-edition', !narrow);
+    }
+    syncResponsiveLayout();
 
     // =========================================================================
     // 1. Config, Themes, Track Catalog & IndexedDB
@@ -2063,11 +2210,15 @@
       })()
     );
 
-    // Optional URL ?name= support (echoing the Xiaohongshu author tip!)
+    // URL query param customization (?name=...&theme=rose&music=christmas_star&share=1)
     try {
       const sp = new URLSearchParams(location.search);
       const qTitle = sp.get('title') || sp.get('name');
       if (qTitle && qTitle.trim()) config.title = qTitle.trim().slice(0, 36);
+      const qTheme = sp.get('theme');
+      if (qTheme && THEMES[qTheme]) config.auroraTheme = qTheme;
+      const qMusic = sp.get('music');
+      if (qMusic && TRACK_CATALOG.some((t) => t.id === qMusic)) config.musicTrack = qMusic;
     } catch (e) {}
 
     function saveConfig() {
@@ -2352,10 +2503,6 @@
       document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;color:#aaffff;font-size:16px;padding:24px;text-align:center;">当前浏览器不支持 WebGL2，请使用最新版 Safari / Chrome / Edge 打开。</div>';
       return;
     }
-
-    const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    const IS_MOBILE = EDITION === 'mobile' || IS_IOS || /Android|Mobile|HarmonyOS/i.test(navigator.userAgent);
 
     const extColorFloat = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');
     const extFloatLinear = gl.getExtension('OES_texture_float_linear') || gl.getExtension('OES_texture_half_float_linear');
@@ -2680,7 +2827,7 @@
       else sz *= (0.85 + 0.30 * tw);
 
       float pt = (sz * uViewH * uDpr * 0.0102) / max(1.2, clip.w);
-      gl_PointSize = vis < 0.01 ? 0.0 : clamp(pt, 1.15 * uDpr, 36.0 * uDpr);
+      gl_PointSize = vis < 0.01 ? 0.0 : clamp(pt, 1.15 * uDpr, max(36.0 * uDpr, uViewH * 0.04));
     }`;
 
     const TREE_PARTICLE_FS = `#version 300 es
@@ -3685,6 +3832,7 @@
     // =========================================================================
     function resizeAll() {
       if (videoRec && videoRec.active) return;
+      syncResponsiveLayout();
       viewW = window.visualViewport ? Math.round(window.visualViewport.width) : window.innerWidth;
       viewH = window.visualViewport ? Math.round(window.visualViewport.height) : window.innerHeight;
       dpr = Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.5 : 2);
@@ -3696,6 +3844,44 @@
       rebuildRenderTargets();
     }
 
+    const VIDEO_RATIO_MAP = {
+      '9:16': { rw: 9,  rh: 16, tag: '竖屏', fileTag: '9x16' },
+      '16:9': { rw: 16, rh: 9,  tag: '横屏', fileTag: '16x9' },
+      '3:4':  { rw: 3,  rh: 4,  tag: '竖图', fileTag: '3x4'  },
+      '1:1':  { rw: 1,  rh: 1,  tag: '方形', fileTag: '1x1'  }
+    };
+
+    const VIDEO_QUALITY_MAP = {
+      '360p':  { shortEdge: 360,  bps: 1500000,  heavy: false },
+      '480p':  { shortEdge: 480,  bps: 2600000,  heavy: false },
+      '720p':  { shortEdge: 720,  bps: 5500000,  heavy: false },
+      '1080p': { shortEdge: 1080, bps: 9000000,  heavy: false },
+      '2K':    { shortEdge: 1440, bps: 14000000, heavy: true  },
+      '4K':    { shortEdge: 2160, bps: 22000000, heavy: true  }
+    };
+
+    function getVideoExportSpec() {
+      const r = VIDEO_RATIO_MAP[videoRec.aspectRatio] || VIDEO_RATIO_MAP['16:9'];
+      const q = VIDEO_QUALITY_MAP[videoRec.quality] || VIDEO_QUALITY_MAP['720p'];
+      let w, h;
+      if (r.rw >= r.rh) {
+        h = q.shortEdge;
+        w = Math.round((h * r.rw / r.rh) / 2) * 2;
+      } else {
+        w = q.shortEdge;
+        h = Math.round((w * r.rh / r.rw) / 2) * 2;
+      }
+      return {
+        w, h,
+        bps: q.bps,
+        heavy: q.heavy,
+        ratio: videoRec.aspectRatio,
+        quality: videoRec.quality,
+        label: `${w}×${h}（${videoRec.aspectRatio} · ${videoRec.quality}）`,
+        fileTag: `${r.fileTag}_${videoRec.quality}`
+      };
+    }
+
     const videoRec = {
       active: false,
       cancelled: false,
@@ -3704,9 +3890,10 @@
       introDur: 14.0,
       orbitDur: 13.0,
       baseYaw: 0.28,
-      width: 1280,
-      height: 720,
-      resMode: 'hd',
+      width: IS_MOBILE ? 720 : 1280,
+      height: IS_MOBILE ? 1280 : 720,
+      aspectRatio: (EDITION === 'mobile' || (EDITION === 'web' && IS_MOBILE)) ? '9:16' : '16:9',
+      quality: '720p',
       canvas: null,
       ctx: null,
       recorder: null,
@@ -3902,7 +4089,8 @@
           cam.yaw = cam.targetYaw = videoRec.baseYaw + videoRec.introDur * 0.08 + smoothU * Math.PI * 2.0;
         }
         cam.pitch = cam.targetPitch = 0.12;
-        cam.dist = cam.targetDist = videoRec.width < videoRec.height ? 25.2 : 21.8;
+        const recAspect = videoRec.width / Math.max(1, videoRec.height);
+        cam.dist = cam.targetDist = recAspect < 0.65 ? 25.2 : (recAspect < 0.9 ? 23.8 : (recAspect < 1.2 ? 22.8 : 21.8));
 
         // Gentle studio audio fade-out in final 1.2s
         if (audioCtx && recMasterGain && rt > videoRec.duration - 1.3) {
@@ -4242,7 +4430,8 @@
         const titleAlpha = Math.min(1, Math.max(0, (state.introT - 11.8) / 1.8));
         if (titleAlpha > 0.01) {
           const txt = (config.title || 'Merry Christmas').trim() || 'Merry Christmas';
-          const fontPx = Math.round(Math.min(rw, rh) * (rw < rh ? 0.072 : 0.068));
+          const fontScale = rw < rh ? 0.072 : (rw === rh ? 0.062 : 0.068);
+          const fontPx = Math.max(18, Math.round(Math.min(rw, rh) * fontScale));
           rc.save();
           rc.globalAlpha = titleAlpha;
           rc.font = `italic 600 ${fontPx}px "Snell Roundhand", "Brush Script MT", Georgia, "Times New Roman", serif`;
@@ -4445,7 +4634,8 @@
     // =========================================================================
     // 7. 6-Song Multi-Voice Web Audio Studio Engine + Local MP3 Support
     // =========================================================================
-    let musicPlaying = false;
+    let musicPlaying = true;
+    let musicPendingUnlock = false;
     let customAudioEl = null;
     let customMusicDataUrl = PRESET.embeddedMusic || null;
     let customMusicName = PRESET.embeddedMusicName || null;
@@ -4698,23 +4888,72 @@
       document.getElementById('music-now-chip').textContent = (musicPlaying ? '♪ ' : '🎵 ') + getCurrentTrackDisplay();
     }
 
+    function startActiveMusicSource(isAutoStart = false) {
+      if (!musicPlaying) return;
+      if (customAudioEl) {
+        if (synthTimer) { clearTimeout(synthTimer); synthTimer = null; }
+        if (customAudioEl._busConnected && audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        const p = customAudioEl.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            musicPendingUnlock = false;
+            updateMusicUI();
+            renderMusicList();
+          }).catch(() => {
+            if (isAutoStart) {
+              musicPendingUnlock = true;
+            } else {
+              musicPlaying = false;
+              musicPendingUnlock = false;
+              updateMusicUI();
+              renderMusicList();
+              showToast('请再点一次播放音乐');
+            }
+          });
+        }
+      } else {
+        initAudioEngine();
+        if (audioCtx.state === 'running') {
+          musicPendingUnlock = false;
+          if (synthTimer) clearTimeout(synthTimer);
+          scheduleNextNote();
+        } else {
+          musicPendingUnlock = true;
+          audioCtx.resume().then(() => {
+            if (musicPlaying && !customAudioEl && audioCtx && audioCtx.state === 'running' && musicPendingUnlock) {
+              musicPendingUnlock = false;
+              if (synthTimer) clearTimeout(synthTimer);
+              scheduleNextNote();
+              updateMusicUI();
+              renderMusicList();
+            }
+          }).catch(() => {});
+        }
+      }
+    }
+
+    function unlockDefaultMusicOnFirstGesture(ev) {
+      if (!musicPlaying || !musicPendingUnlock) return;
+      if (ev && ev.target && ev.target.closest && ev.target.closest('#btn-music, #btn-music-playtoggle')) return;
+      startActiveMusicSource(false);
+    }
+
+    ['pointerdown', 'touchstart', 'mousedown', 'keydown'].forEach((evt) => {
+      window.addEventListener(evt, unlockDefaultMusicOnFirstGesture, { capture: true, passive: true });
+    });
+
     function toggleMusic(forcePlay = null) {
       musicPlaying = forcePlay === null ? !musicPlaying : forcePlay;
       updateMusicUI();
       if (musicPlaying) {
-        if (customAudioEl) {
-          if (synthTimer) clearTimeout(synthTimer);
-          if (customAudioEl._busConnected && audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-          customAudioEl.play().catch(() => { musicPlaying = false; updateMusicUI(); showToast('请再点一次播放音乐'); });
-        } else {
-          initAudioEngine();
-          if (audioCtx.state === 'suspended') audioCtx.resume();
-          if (synthTimer) clearTimeout(synthTimer);
-          scheduleNextNote();
-        }
+        musicPendingUnlock = false;
+        startActiveMusicSource(false);
         showToast('♪ 正在播放：' + getCurrentTrackDisplay());
       } else {
-        if (synthTimer) clearTimeout(synthTimer);
+        musicPendingUnlock = false;
+        if (synthTimer) { clearTimeout(synthTimer); synthTimer = null; }
         if (customAudioEl) customAudioEl.pause();
         showToast('🔇 音乐已暂停');
       }
@@ -4736,24 +4975,48 @@
     const gestureStatusText = document.getElementById('gesture-status-text');
     const handCursorEl = document.getElementById('hand-cursor');
 
-    let camStream = null, mpHandsInstance = null, mpLoading = false, gestureLoopRunning = false, mpFrameBusy = false;
+    let camStream = null, mpHandsInstance = null, mpLoadedBase = null, mpInitPromise = null, gestureLoopRunning = false, mpFrameBusy = false;
+    let mpLastSendTs = 0, mpSentFrames = 0, mpResultFrames = 0, mpConsecutiveFails = 0;
     let rawGestureCandidate = 'none', rawGestureStreak = 0, stableGesture = 'none';
     let lastHandX = null, lastHandY = null, smoothCursorX = 0.5, smoothCursorY = 0.5, lastPinchedId = null;
+
+    // Dedicated lightweight 2D RGBA transfer canvas so Android Edge / Chrome Mobile never choke
+    // feeding hardware SurfaceTexture <video> directly into MediaPipe's second WebGL context!
+    const mpInputCanvas = document.createElement('canvas');
+    mpInputCanvas.width = 240; mpInputCanvas.height = 320;
+    const mpInputCtx = mpInputCanvas.getContext('2d');
 
     const fallbackCanvas = document.createElement('canvas');
     fallbackCanvas.width = 128; fallbackCanvas.height = 96;
     const fallbackCtx = fallbackCanvas.getContext('2d', { willReadFrequently: true });
 
+    const SELF_HOSTED_MP_BASE = (location.protocol === 'http:' || location.protocol === 'https:')
+      ? new URL('mediapipe/', location.href).href.replace(/\/$/, '')
+      : null;
+
     const MP_CDN_BASES = [
+      ...(SELF_HOSTED_MP_BASE ? [SELF_HOSTED_MP_BASE] : []),
       'https://fastly.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240',
+      'https://gcore.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240',
       'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240',
       'https://unpkg.com/@mediapipe/hands@0.4.1675469240'
     ];
 
+    function withTimeout(promise, ms, label = 'timeout') {
+      return new Promise((resolve, reject) => {
+        const t = setTimeout(() => reject(new Error(label)), ms);
+        promise.then(
+          (v) => { clearTimeout(t); resolve(v); },
+          (e) => { clearTimeout(t); reject(e); }
+        );
+      });
+    }
+
     function loadScriptWithTimeout(url, timeoutMs = 8000) {
       return new Promise((resolve, reject) => {
         const s = document.createElement('script');
-        s.src = url; s.async = true; s.crossOrigin = 'anonymous';
+        s.src = url; s.async = true;
+        if (!url.startsWith(location.origin)) s.crossOrigin = 'anonymous';
         let done = false;
         const timer = setTimeout(() => { if (!done) { done = true; s.remove(); reject(new Error('timeout')); } }, timeoutMs);
         s.onload = () => { if (!done) { done = true; clearTimeout(timer); resolve(); } };
@@ -4762,30 +5025,81 @@
       });
     }
 
+    async function waitForVideoReady(video, timeoutMs = 4500) {
+      if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) return true;
+      return new Promise((resolve) => {
+        let settled = false;
+        const finish = (ok) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          clearInterval(poll);
+          video.removeEventListener('loadeddata', check);
+          video.removeEventListener('loadedmetadata', check);
+          video.removeEventListener('playing', check);
+          resolve(ok);
+        };
+        const check = () => {
+          if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) finish(true);
+        };
+        video.addEventListener('loadeddata', check);
+        video.addEventListener('loadedmetadata', check);
+        video.addEventListener('playing', check);
+        const poll = setInterval(check, 80);
+        const timer = setTimeout(() => finish(video.videoWidth > 0 && video.videoHeight > 0), timeoutMs);
+      });
+    }
+
+    function syncCamPipSize() {
+      const stageEl = camOverlay.parentElement;
+      const vidAspect = getVideoAspect();
+      const pipW = IS_MOBILE ? 138 : 210;
+      const pipH = Math.max(96, Math.min(200, Math.round(pipW / vidAspect)));
+      stageEl.style.width = pipW + 'px'; stageEl.style.height = pipH + 'px';
+      camPip.style.width = pipW + 'px'; camOverlay.width = pipW; camOverlay.height = pipH;
+    }
+
     async function initMediaPipeHands() {
       if (mpHandsInstance) return true;
-      if (mpLoading) return false;
-      mpLoading = true;
-      camReadout.textContent = '正在加载 AI 手部识别模型…';
-      let loadedBase = null;
-      if (typeof window.Hands === 'function') loadedBase = MP_CDN_BASES[0];
-      else {
+      if (mpInitPromise) return mpInitPromise;
+      mpInitPromise = (async () => {
+        camEngineLabel.textContent = 'AI 手势加载中…';
+        camReadout.textContent = '1/2 正在加载 AI 手势引擎…';
+
         for (const base of MP_CDN_BASES) {
           try {
-            await loadScriptWithTimeout(`${base}/hands.js`, 7000);
-            if (typeof window.Hands === 'function') { loadedBase = base; break; }
-          } catch (e) {}
+            if (typeof window.Hands !== 'function') {
+              await loadScriptWithTimeout(`${base}/hands.js`, 9000);
+            }
+            if (typeof window.Hands !== 'function') continue;
+
+            camReadout.textContent = '2/2 正在初始化手部模型（首次约需几秒）…';
+            const hands = new window.Hands({ locateFile: (file) => `${base}/${file}` });
+            hands.setOptions({
+              selfieMode: false,
+              maxNumHands: 1,
+              modelComplexity: IS_MOBILE ? 0 : 1,
+              minDetectionConfidence: IS_MOBILE ? 0.40 : 0.58,
+              minTrackingConfidence: IS_MOBILE ? 0.38 : 0.52
+            });
+            hands.onResults(onMediaPipeResults);
+            if (typeof hands.initialize === 'function') {
+              await withTimeout(hands.initialize(), 18000, 'mp_init_timeout');
+            }
+            mpHandsInstance = hands;
+            mpLoadedBase = base;
+            return true;
+          } catch (e) {
+            console.warn('MediaPipe init failed on base:', base, e);
+          }
         }
-      }
-      if (!loadedBase) { mpLoading = false; return false; }
+        return false;
+      })();
       try {
-        const hands = new window.Hands({ locateFile: (file) => `${loadedBase}/${file}` });
-        hands.setOptions({ maxNumHands: 1, modelComplexity: IS_MOBILE ? 0 : 1, minDetectionConfidence: IS_MOBILE ? 0.58 : 0.65, minTrackingConfidence: IS_MOBILE ? 0.52 : 0.6 });
-        hands.onResults(onMediaPipeResults);
-        mpHandsInstance = hands;
-        mpLoading = false;
-        return true;
-      } catch (e) { mpLoading = false; return false; }
+        return await mpInitPromise;
+      } finally {
+        mpInitPromise = null;
+      }
     }
 
     const HAND_CONNECTIONS = [
@@ -4802,13 +5116,13 @@
 
     function classifyLandmarks(lm) {
       const wrist = lm[0], palmSize = Math.max(0.05, dist2D(wrist, lm[9]));
-      const isExt = (tip, pip, mcp) => dist2D(lm[tip], wrist) > dist2D(lm[pip], wrist) * 1.1 && dist2D(lm[tip], lm[mcp]) > palmSize * 0.48;
+      const isExt = (tip, pip, mcp) => dist2D(lm[tip], wrist) > dist2D(lm[pip], wrist) * 1.05 && dist2D(lm[tip], lm[mcp]) > palmSize * 0.42;
       const iO = isExt(8,6,5), mO = isExt(12,10,9), rO = isExt(16,14,13), pO = isExt(20,18,17);
-      const tO = dist2D(lm[4], lm[17]) > dist2D(lm[3], lm[17]) * 1.06 && dist2D(lm[4], lm[5]) > palmSize * 0.48;
+      const tO = dist2D(lm[4], lm[17]) > dist2D(lm[3], lm[17]) * 1.04 && dist2D(lm[4], lm[5]) > palmSize * 0.42;
       const openCount = (tO?1:0)+(iO?1:0)+(mO?1:0)+(rO?1:0)+(pO?1:0);
       const pinchDist = dist2D(lm[4], lm[8]) / palmSize;
       const otherOpen = (mO?1:0)+(rO?1:0)+(pO?1:0);
-      if (pinchDist < 0.36 && (otherOpen >= 1 || dist2D(lm[12], wrist) / palmSize > 1.28)) return 'pinch';
+      if (pinchDist < 0.40 && (otherOpen >= 1 || dist2D(lm[12], wrist) / palmSize > 1.22)) return 'pinch';
       if (openCount >= 4) return 'open';
       if (openCount <= 1 && !iO && !mO) return 'fist';
       return 'neutral';
@@ -4833,7 +5147,7 @@
         }
       }
       lastHandX = smoothCursorX; lastHandY = smoothCursorY;
-      if (rawGestureStreak < 4) return;
+      if (rawGestureStreak < (IS_MOBILE ? 3 : 4)) return;
 
       if (gesture !== stableGesture) {
         stableGesture = gesture;
@@ -4864,12 +5178,17 @@
     }
 
     function onMediaPipeResults(results) {
+      if (mpResultFrames === 0) {
+        camEngineLabel.textContent = 'AI 21点骨架识别 · 就绪';
+      }
+      mpResultFrames++;
+      mpConsecutiveFails = 0;
       camOverlayCtx.clearRect(0, 0, camOverlay.width, camOverlay.height);
       const hands = results && results.multiHandLandmarks;
       if (!hands || !hands.length) {
         state.handDetected = false; lastHandX = lastHandY = null; handCursorEl.style.display = 'none';
         if (stableGesture === 'pinch') { stableGesture = 'none'; clearFocusPhoto(); }
-        camReadout.textContent = '未检测到手掌 · 请置于镜头前'; gestureStatusText.textContent = '手势识别中';
+        camReadout.textContent = 'AI 就绪 · 请将完整手掌置于镜头前'; gestureStatusText.textContent = '手势识别中';
         return;
       }
       state.handDetected = true;
@@ -4887,7 +5206,13 @@
     }
 
     function runOfflineVisionFrame() {
-      const fw = fallbackCanvas.width, fh = fallbackCanvas.height;
+      if (camVideo.videoWidth <= 0 || camVideo.videoHeight <= 0) return;
+      const aspect = getVideoAspect();
+      const fw = aspect < 1 ? 96 : 128;
+      const fh = aspect < 1 ? 128 : 96;
+      if (fallbackCanvas.width !== fw || fallbackCanvas.height !== fh) {
+        fallbackCanvas.width = fw; fallbackCanvas.height = fh;
+      }
       fallbackCtx.save(); fallbackCtx.scale(-1, 1); fallbackCtx.drawImage(camVideo, -fw, 0, fw, fh); fallbackCtx.restore();
       const data = fallbackCtx.getImageData(0, 0, fw, fh).data;
       let count = 0, sumX = 0, sumY = 0, minX = fw, maxX = 0, minY = fh, maxY = 0;
@@ -4896,7 +5221,7 @@
           const idx = (y * fw + x) * 4, r = data[idx], g = data[idx + 1], b = data[idx + 2];
           const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
           const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
-          if (r > 70 && g > 35 && b > 20 && r > g && r > b && cb >= 77 && cb <= 127 && cr >= 133 && cr <= 176) {
+          if (r > 58 && g > 28 && b > 16 && r > g - 4 && r > b && cb >= 72 && cb <= 132 && cr >= 129 && cr <= 180) {
             count++; sumX += x; sumY += y;
             if (x < minX) minX = x; if (x > maxX) maxX = x;
             if (y < minY) minY = y; if (y > maxY) maxY = y;
@@ -4904,56 +5229,119 @@
         }
       }
       camOverlayCtx.clearRect(0, 0, camOverlay.width, camOverlay.height);
-      if (count < 55) { state.handDetected = false; handCursorEl.style.display = 'none'; camReadout.textContent = '离线模式 · 请将手掌靠近镜头'; return; }
+      if (count < 42) { state.handDetected = false; handCursorEl.style.display = 'none'; camReadout.textContent = '离线模式 · 请将手掌靠近镜头'; return; }
       state.handDetected = true;
       const bw = Math.max(10, maxX - minX), bh = Math.max(10, maxY - minY);
       const fillRatio = count / Math.max(1, (bw * bh) / 4);
       camOverlayCtx.strokeStyle = 'rgba(255, 214, 120, 0.85)'; camOverlayCtx.lineWidth = 1.8;
       camOverlayCtx.strokeRect(minX * (camOverlay.width / fw), minY * (camOverlay.height / fh), bw * (camOverlay.width / fw), bh * (camOverlay.height / fh));
       let gesture = 'neutral';
-      if (bw > 34 && fillRatio < 0.54) gesture = 'open';
-      else if (fillRatio > 0.64 && bw < 48) gesture = 'fist';
+      if ((bw > fw * 0.28 || bh > fh * 0.32) && fillRatio < 0.56) gesture = 'open';
+      else if (fillRatio > 0.62 && bw < fw * 0.44) gesture = 'fist';
       applyDetectedGesture(gesture, (sumX / count) / fw, (sumY / count) / fh);
+    }
+
+    function switchToOfflineGesture(reasonText) {
+      state.gestureEngine = 'offline';
+      camEngineLabel.textContent = '本地离线视觉手势';
+      camReadout.textContent = '离线模式：张开手掌展开 · 握拳聚拢';
+      if (reasonText) showToast(reasonText);
+    }
+
+    function captureVideoToTransferCanvas() {
+      const vw = camVideo.videoWidth, vh = camVideo.videoHeight;
+      if (vw <= 0 || vh <= 0) return false;
+      const maxDim = IS_MOBILE ? 320 : 480;
+      const scale = Math.min(1, maxDim / Math.max(vw, vh));
+      const tw = Math.max(64, Math.round((vw * scale) / 2) * 2);
+      const th = Math.max(64, Math.round((vh * scale) / 2) * 2);
+      if (mpInputCanvas.width !== tw || mpInputCanvas.height !== th) {
+        mpInputCanvas.width = tw; mpInputCanvas.height = th;
+      }
+      mpInputCtx.drawImage(camVideo, 0, 0, tw, th);
+      return true;
     }
 
     async function runGestureLoop() {
       if (!gestureLoopRunning) return;
-      if (camVideo.readyState >= 2) {
+      const now = performance.now();
+      const interval = IS_MOBILE ? 85 : 50;
+      if (camVideo.readyState >= 2 && camVideo.videoWidth > 0 && camVideo.videoHeight > 0 && (now - mpLastSendTs >= interval)) {
         if (state.gestureEngine === 'mediapipe' && mpHandsInstance) {
           if (!mpFrameBusy) {
             mpFrameBusy = true;
-            try { await mpHandsInstance.send({ image: camVideo }); }
-            catch (e) { state.gestureEngine = 'offline'; camEngineLabel.textContent = '本地离线视觉手势'; }
-            finally { mpFrameBusy = false; }
+            mpLastSendTs = now;
+            try {
+              if (captureVideoToTransferCanvas()) {
+                mpSentFrames++;
+                await withTimeout(mpHandsInstance.send({ image: mpInputCanvas }), 10000, 'mp_send_timeout');
+                if (mpSentFrames >= 14 && mpResultFrames === 0) {
+                  switchToOfflineGesture('当前手机浏览器 GPU 暂不兼容 AI 骨架，已自动切回离线手势');
+                }
+              }
+            } catch (e) {
+              console.warn('MediaPipe frame error:', e);
+              mpConsecutiveFails++;
+              if (mpConsecutiveFails >= 3 || mpResultFrames === 0) {
+                switchToOfflineGesture('AI 模型推理异常，已自动切回本地离线手势');
+              }
+            } finally {
+              mpFrameBusy = false;
+            }
           }
-        } else runOfflineVisionFrame();
+        } else {
+          mpLastSendTs = now;
+          runOfflineVisionFrame();
+        }
       }
       if (gestureLoopRunning) requestAnimationFrame(runGestureLoop);
+    }
+
+    async function openUserCameraStream() {
+      const attempts = [
+        { video: { facingMode: { ideal: 'user' }, width: { ideal: IS_MOBILE ? 480 : 640 }, height: { ideal: IS_MOBILE ? 640 : 480 } }, audio: false },
+        { video: { facingMode: 'user' }, audio: false },
+        { video: true, audio: false }
+      ];
+      let lastErr = null;
+      for (const constraints of attempts) {
+        try {
+          return await navigator.mediaDevices.getUserMedia(constraints);
+        } catch (err) {
+          lastErr = err;
+          if (err && (err.name === 'NotAllowedError' || err.name === 'SecurityError')) throw err;
+        }
+      }
+      throw lastErr || new Error('CameraUnavailable');
     }
 
     async function startGestureControl() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         if (IS_IOS && location.protocol === 'file:') showToast('iOS 本地文件模式限制调用摄像头，请直接用触屏：单指旋转、双指缩放、双击展开星海');
-        else if (IS_IOS && location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') showToast('iOS 仅支持在 HTTPS 网址下开启摄像头，当前可直接用触屏操作');
-        else showToast('当前环境不支持摄像头 API，请用 HTTPS 或 localhost 打开');
+        else if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') showToast('仅支持在 HTTPS 网址下开启摄像头，当前可直接用触屏操作');
+        else showToast('当前浏览器不支持摄像头 API，建议切至 Chrome / Edge / Safari 打开');
         return;
       }
       camVideo.setAttribute('playsinline', 'true');
       camVideo.setAttribute('webkit-playsinline', 'true');
       camVideo.muted = true;
       try {
-        camStream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: IS_MOBILE ? 480 : 640 }, height: { ideal: IS_MOBILE ? 640 : 480 }, facingMode: 'user' }, audio: false });
-      } catch (err) { showToast('无法访问摄像头：请检查浏览器权限'); return; }
+        camStream = await openUserCameraStream();
+      } catch (err) {
+        const ename = err && err.name ? err.name : '';
+        if (ename === 'NotAllowedError') showToast('摄像头权限被拒绝，请在浏览器地址栏允许访问摄像头');
+        else if (ename === 'NotReadableError') showToast('摄像头正被其他应用占用，请关闭后重试');
+        else showToast(`无法访问摄像头（${ename || '请检查权限'}）`);
+        return;
+      }
       camVideo.srcObject = camStream;
-      await camVideo.play();
-      const stageEl = camOverlay.parentElement;
-      const vidAspect = getVideoAspect();
-      const pipW = IS_MOBILE ? 138 : 210;
-      const pipH = Math.max(96, Math.min(200, Math.round(pipW / vidAspect)));
-      stageEl.style.width = pipW + 'px'; stageEl.style.height = pipH + 'px';
-      camPip.style.width = pipW + 'px'; camOverlay.width = pipW; camOverlay.height = pipH;
+      try { await camVideo.play(); } catch (e) {}
+      await waitForVideoReady(camVideo, 4500);
+      syncCamPipSize();
+      camVideo.onresize = syncCamPipSize;
 
       state.handActive = true;
+      mpSentFrames = 0; mpResultFrames = 0; mpConsecutiveFails = 0; mpFrameBusy = false; mpLastSendTs = 0;
       document.getElementById('btn-gesture').classList.add('active');
       document.getElementById('m-btn-gesture').classList.add('active');
       document.getElementById('btn-share-gesture').classList.add('active');
@@ -4961,14 +5349,14 @@
       camPip.classList.add('visible');
 
       const mpReady = await initMediaPipeHands();
+      if (!state.handActive) return;
       if (mpReady) {
-        state.gestureEngine = 'mediapipe'; camEngineLabel.textContent = 'AI 21点骨架识别';
+        state.gestureEngine = 'mediapipe';
+        camEngineLabel.textContent = 'AI 21点骨架识别';
         camReadout.textContent = '✋张开展开 · ✊握拳聚拢 · 🤏捏合放大';
-        showToast('✋ 手势控制已开启：张开展开星海，握拳聚拢，捏合放大照片');
+        showToast('✋ AI 手势控制已开启：张开展开星海，握拳聚拢，捏合放大照片');
       } else {
-        state.gestureEngine = 'offline'; camEngineLabel.textContent = '本地离线视觉手势';
-        camReadout.textContent = '离线模式：张开手掌展开 · 握拳聚拢';
-        showToast('✋ 已启用本地离线手势识别');
+        switchToOfflineGesture('✋ 模型加载超时，已自动启用本地离线手势识别');
       }
       gestureLoopRunning = true;
       requestAnimationFrame(runGestureLoop);
@@ -4976,9 +5364,11 @@
 
     function stopGestureControl() {
       gestureLoopRunning = false;
+      mpFrameBusy = false;
       state.handActive = state.handDetected = state.handPinching = false;
       stableGesture = 'none'; lastHandX = lastHandY = null;
       if (camStream) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; }
+      camVideo.onresize = null;
       camVideo.srcObject = null; camOverlayCtx.clearRect(0, 0, camOverlay.width, camOverlay.height);
       document.getElementById('btn-gesture').classList.remove('active');
       document.getElementById('m-btn-gesture').classList.remove('active');
@@ -5022,6 +5412,7 @@
       document.getElementById('export-sum-photos').textContent = `${photos.length} 张`;
       document.getElementById('export-sum-music').textContent = getCurrentTrackDisplay();
       document.getElementById('export-sum-size').textContent = `约 ${mb} MB`;
+      updateShareUrlField();
     }
 
     function markPhotosModified() { hasUnsavedEdits = true; updateAlbumSaveMeta(); }
@@ -5150,6 +5541,45 @@
     function openGuideModal() { const m = document.getElementById('guide-modal'); m.classList.add('open'); m.setAttribute('aria-hidden', 'false'); }
     function closeGuideModal() { const m = document.getElementById('guide-modal'); m.classList.remove('open'); m.setAttribute('aria-hidden', 'true'); }
 
+    function buildCustomShareUrl() {
+      const base = (location.protocol === 'http:' || location.protocol === 'https:')
+        ? (location.origin + location.pathname)
+        : 'https://triton09.github.io/3D-photo-aurora-Christmas-tree/';
+      const params = new URLSearchParams();
+      params.set('name', (config.title || 'Merry Christmas').trim() || 'Merry Christmas');
+      params.set('theme', config.auroraTheme || 'ice');
+      params.set('music', config.musicTrack || 'all_i_want');
+      params.set('share', '1');
+      return `${base}?${params.toString()}`;
+    }
+
+    function updateShareUrlField() {
+      const input = document.getElementById('share-url-input');
+      if (input) input.value = buildCustomShareUrl();
+    }
+
+    async function copyCustomShareUrl() {
+      const url = buildCustomShareUrl();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(url);
+          showToast('🔗 专属分享链接已复制，可直接发给好友！');
+          return;
+        }
+      } catch (e) {}
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('🔗 专属分享链接已复制！');
+      } catch (e) {
+        showToast('请长按上方链接框手动复制');
+      }
+      ta.remove();
+    }
+
     function applyConfigToUI() {
       const titleText = (config.title || 'Merry Christmas').trim() || 'Merry Christmas';
       document.getElementById('stage-script-title').textContent = titleText;
@@ -5157,6 +5587,7 @@
       document.querySelectorAll('#theme-pills .theme-pill').forEach((b) => b.classList.toggle('active', b.dataset.theme === config.auroraTheme));
       renderMusicList();
       updateAlbumSaveMeta();
+      updateShareUrlField();
     }
 
     function buildStandaloneGiftHTML() {
@@ -5178,11 +5609,20 @@
 
     function makeExportFileName(ext = 'html') {
       const now = new Date();
-      const tag = EDITION === 'mobile' ? '手机分享版' : '电脑分享版';
+      const spec = getVideoExportSpec();
       const stamp = `${now.getMonth() + 1}${pad2(now.getDate())}_${pad2(now.getHours())}${pad2(now.getMinutes())}`;
       return ext === 'html'
-        ? `星尘极光圣诞树_${tag}_${stamp}.html`
-        : `星尘极光圣诞树_${EDITION === 'mobile' ? '竖屏视频' : '横屏视频'}_${stamp}.${ext}`;
+        ? `星尘极光圣诞树_纯净分享版_${stamp}.html`
+        : `星尘极光圣诞树_${spec.fileTag}_${stamp}.${ext}`;
+    }
+
+    function syncMp4ExportPills() {
+      document.querySelectorAll('#mp4-ratio-pills .theme-pill').forEach((b) => {
+        b.classList.toggle('active', b.dataset.ratio === videoRec.aspectRatio);
+      });
+      document.querySelectorAll('#mp4-quality-pills .theme-pill').forEach((b) => {
+        b.classList.toggle('active', b.dataset.quality === videoRec.quality);
+      });
     }
 
     // Detect best browser video codec (prefers native H.264 + AAC MP4!)
@@ -5207,21 +5647,19 @@
 
     function updateMp4CodecBadge() {
       const badge = document.getElementById('mp4-codec-badge');
-      const resGroup = document.getElementById('mp4-res-group');
-      if (EDITION === 'mobile') {
-        resGroup.style.display = 'none';
-      }
+      const spec = getVideoExportSpec();
       const fmt = pickSupportedVideoFormat();
-      const dimLabel = EDITION === 'mobile' ? '720×1280（9:16 竖屏）' : (videoRec.resMode === 'fhd' ? '1920×1080（16:9 超清）' : '1280×720（16:9 流畅）');
+      const dimLabel = spec.label;
+      const perfHint = spec.heavy ? '（2K/4K 较吃显卡，手机如卡顿可改选 1080p/720p）' : '';
       if (!fmt) {
         badge.className = 'codec-badge warn';
-        badge.textContent = '⚠ 当前浏览器不支持网页直接录屏（如微信内置浏览器），请点击右上角用 Safari / Chrome / Edge 打开即可导出 MP4。';
+        badge.textContent = '⚠ 当前浏览器不支持网页直接录屏（如微信/小红书内置浏览器），请点击右上角用 Safari / Chrome / Edge 打开即可导出 MP4。';
       } else if (fmt.ext === 'mp4') {
         badge.className = 'codec-badge';
-        badge.textContent = `✓ 支持${fmt.label}直接保存 · 规格 ${dimLabel} · 含声音`;
+        badge.textContent = `✓ 支持${fmt.label}直接保存 · 规格 ${dimLabel} · 含声音${perfHint}`;
       } else {
         badge.className = 'codec-badge warn';
-        badge.textContent = `当前浏览器暂不支持原生 MP4 编码，将导出 ${fmt.label}（${dimLabel}）；使用最新版 Chrome / Edge / Safari 可直接保存 MP4。`;
+        badge.textContent = `当前浏览器暂不支持原生 MP4 编码，将导出 ${fmt.label}（${dimLabel}）${perfHint}；使用最新版 Chrome / Edge / Safari 可直接保存 MP4。`;
       }
     }
 
@@ -5237,9 +5675,9 @@
       clearFocusPhoto();
       if (state.handActive) stopGestureControl();
 
-      // Target resolution: Mobile = 720x1280 (9:16), Desktop = 1280x720 or 1920x1080 (16:9)
-      const recW = EDITION === 'mobile' ? 720 : (videoRec.resMode === 'fhd' ? 1920 : 1280);
-      const recH = EDITION === 'mobile' ? 1280 : (videoRec.resMode === 'fhd' ? 1080 : 720);
+      const spec = getVideoExportSpec();
+      const recW = spec.w;
+      const recH = spec.h;
 
       videoRec.width = recW;
       videoRec.height = recH;
@@ -5259,9 +5697,13 @@
       magicBursts.length = 0;
       fxCtx.clearRect(0, 0, viewW, viewH);
 
-      // Resize WebGL render targets cleanly to exact video dimensions
-      viewW = recW; viewH = recH; dpr = 1;
-      glCanvas.width = recW; glCanvas.height = recH;
+      // Resize WebGL render targets cleanly to exact video dimensions (safely clamped to GPU MAX_TEXTURE_SIZE for 4K!)
+      const maxGl = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096, gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) || 4096);
+      const glScale = Math.min(1, maxGl / Math.max(recW, recH));
+      const glW = Math.max(64, Math.floor((recW * glScale) / 2) * 2);
+      const glH = Math.max(64, Math.floor((recH * glScale) / 2) * 2);
+      viewW = glW; viewH = glH; dpr = 1;
+      glCanvas.width = glW; glCanvas.height = glH;
       rebuildRenderTargets();
 
       // Prepare clean audio stream from Web Audio master bus (synth OR imported MP3)
@@ -5274,14 +5716,16 @@
 
       if (customAudioEl) {
         connectCustomAudioToBus();
-        if (synthTimer) clearTimeout(synthTimer);
+        if (synthTimer) { clearTimeout(synthTimer); synthTimer = null; }
         customAudioEl.currentTime = 0;
         musicPlaying = true;
+        musicPendingUnlock = false;
         customAudioEl.play().catch(() => {});
       } else {
-        if (synthTimer) clearTimeout(synthTimer);
+        if (synthTimer) { clearTimeout(synthTimer); synthTimer = null; }
         stepIdx = 0;
         musicPlaying = true;
+        musicPendingUnlock = false;
         scheduleNextNote();
       }
       updateMusicUI();
@@ -5301,7 +5745,7 @@
       }
       const combined = new MediaStream(tracks);
 
-      const recOpts = { videoBitsPerSecond: recW >= 1920 ? 8000000 : 5500000, audioBitsPerSecond: 128000 };
+      const recOpts = { videoBitsPerSecond: spec.bps, audioBitsPerSecond: 128000 };
       if (fmt.mime) recOpts.mimeType = fmt.mime;
 
       let recorder;
@@ -5451,29 +5895,60 @@
       document.getElementById('btn-share-gesture').addEventListener('click', toggleGestureControl);
       document.querySelectorAll('[data-close-drawer]').forEach((b) => b.addEventListener('click', closeAllDrawers));
 
-      // Export format tab switcher (HTML Pure Share vs 27s MP4 Video)
+      // Export format tab switcher (27s MP4 Video / Custom Share Link / Offline HTML)
       document.querySelectorAll('[data-export-tab]').forEach((tab) => {
         tab.addEventListener('click', () => {
           const mode = tab.dataset.exportTab;
           document.querySelectorAll('[data-export-tab]').forEach((t) => t.classList.toggle('active', t === tab));
-          document.getElementById('pane-export-html').classList.toggle('active', mode === 'html');
           document.getElementById('pane-export-mp4').classList.toggle('active', mode === 'mp4');
-          document.getElementById('footer-export-html').style.display = mode === 'html' ? 'flex' : 'none';
+          document.getElementById('pane-export-link').classList.toggle('active', mode === 'link');
+          document.getElementById('pane-export-html').classList.toggle('active', mode === 'html');
           document.getElementById('footer-export-mp4').style.display = mode === 'mp4' ? 'flex' : 'none';
+          document.getElementById('footer-export-link').style.display = mode === 'link' ? 'flex' : 'none';
+          document.getElementById('footer-export-html').style.display = mode === 'html' ? 'flex' : 'none';
           if (mode === 'mp4') updateMp4CodecBadge();
+          if (mode === 'link') updateShareUrlField();
         });
       });
 
-      document.querySelectorAll('#mp4-res-pills .theme-pill').forEach((btn) => {
+      document.querySelectorAll('#mp4-ratio-pills .theme-pill').forEach((btn) => {
         btn.addEventListener('click', () => {
-          videoRec.resMode = btn.dataset.res;
-          document.querySelectorAll('#mp4-res-pills .theme-pill').forEach((b) => b.classList.toggle('active', b === btn));
+          videoRec.aspectRatio = btn.dataset.ratio;
+          syncMp4ExportPills();
+          updateMp4CodecBadge();
+        });
+      });
+
+      document.querySelectorAll('#mp4-quality-pills .theme-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          videoRec.quality = btn.dataset.quality;
+          syncMp4ExportPills();
           updateMp4CodecBadge();
         });
       });
 
       document.getElementById('btn-export-mp4').addEventListener('click', startVideoExport);
       document.getElementById('btn-rec-cancel').addEventListener('click', () => finishVideoExport(true));
+      document.getElementById('btn-copy-share-url').addEventListener('click', copyCustomShareUrl);
+      document.getElementById('share-url-input').addEventListener('click', (e) => e.target.select());
+
+      const nativeShareUrlBtn = document.getElementById('btn-native-share-url');
+      if (navigator.share) {
+        nativeShareUrlBtn.style.display = 'inline-flex';
+        nativeShareUrlBtn.addEventListener('click', async () => {
+          try {
+            await navigator.share({
+              title: config.title || '星尘极光圣诞树',
+              text: `送你一棵专属星尘极光圣诞树「${(config.title || 'Merry Christmas').trim()}」，点开可开音乐与手势互动！`,
+              url: buildCustomShareUrl()
+            });
+          } catch (e) {}
+        });
+      }
+
+      document.getElementById('btn-inapp-close').addEventListener('click', () => {
+        document.getElementById('inapp-banner').classList.remove('visible');
+      });
 
       document.getElementById('btn-cam-hide').addEventListener('click', () => camPip.classList.remove('visible'));
       gesturePill.addEventListener('click', () => { if (state.handActive) camPip.classList.toggle('visible'); });
@@ -5559,16 +6034,23 @@
     async function bootstrap() {
       applyConfigToUI();
       bindEvents();
+      syncMp4ExportPills();
       updateMp4CodecBadge();
+      updateShareUrlField();
+      if (IS_INAPP_BROWSER && !IS_SHARE_MODE) {
+        document.getElementById('inapp-banner').classList.add('visible');
+      }
       const stored = await loadStoredPhotos();
       photos = Array.isArray(stored) ? stored : buildDefaultPhotos();
       rebuildPhotoNodes();
       renderAlbumGrid();
       updateSceneStatusUI();
       updateMusicUI();
+      // Music ON by default (attempts immediate autoplay; unlocks seamlessly on first touch/click if browser blocks autoplay)
+      startActiveMusicSource(true);
       if (IS_SHARE_MODE) {
         setTimeout(() => {
-          if (!musicPlaying && !state.handActive) showToast('轻触右上角 🎵 开启音乐 · ✋ 开启手势控制');
+          if (musicPlaying && musicPendingUnlock) showToast('轻触画面任意位置即可发声 · 右上角 🎵 可开关音乐 · ✋ 开启手势');
         }, 1600);
       }
       requestAnimationFrame(renderFrame);

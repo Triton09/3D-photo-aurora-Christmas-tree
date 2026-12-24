@@ -457,18 +457,34 @@
       transition: all 0.2s ease;
     }
 
-    .res-pills {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
+    .ratio-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
     }
 
-    .res-pills .theme-pill {
-      text-align: left;
-      padding: 9px 12px;
+    .quality-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .ratio-pills .theme-pill,
+    .quality-pills .theme-pill {
+      padding: 7px 4px;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
+      gap: 2px;
+      line-height: 1.25;
+      font-size: 12px;
+    }
+
+    .pill-sub {
+      font-size: 10px;
+      opacity: 0.72;
+      font-weight: 400;
     }
 
     .share-url-box {
@@ -1915,12 +1931,24 @@
         <p class="drawer-note">
           <strong>纯净无框视频（约 27 秒）：</strong>自动录制完整 <strong>14 秒粒子建树入场 + 13 秒 360° 完整旋转</strong>展示全部自定义照片，同步保留底部金色文字与当前背景音乐，画面不含任何操作按钮。
         </p>
-        <div class="form-group" id="mp4-res-group">
-          <span class="form-label">视频比例与清晰度</span>
-          <div class="res-pills" id="mp4-res-pills">
-            <button class="theme-pill" data-res="portrait"><span>📱 9:16 竖屏 · 720×1280</span><span style="opacity:.75;font-size:11px;">小红书推荐</span></button>
-            <button class="theme-pill active" data-res="hd"><span>💻 16:9 横屏 · 1280×720</span><span style="opacity:.75;font-size:11px;">高清流畅</span></button>
-            <button class="theme-pill" data-res="fhd"><span>🎬 16:9 超清 · 1920×1080</span><span style="opacity:.75;font-size:11px;">大屏珍藏</span></button>
+        <div class="form-group" id="mp4-ratio-group">
+          <span class="form-label">画面比例</span>
+          <div class="ratio-pills" id="mp4-ratio-pills">
+            <button class="theme-pill" data-ratio="9:16"><span>9:16</span><span class="pill-sub">竖屏</span></button>
+            <button class="theme-pill active" data-ratio="16:9"><span>16:9</span><span class="pill-sub">横屏</span></button>
+            <button class="theme-pill" data-ratio="3:4"><span>3:4</span><span class="pill-sub">竖图</span></button>
+            <button class="theme-pill" data-ratio="1:1"><span>1:1</span><span class="pill-sub">方形</span></button>
+          </div>
+        </div>
+        <div class="form-group" id="mp4-quality-group">
+          <span class="form-label">视频清晰度（360p ~ 4K）</span>
+          <div class="quality-pills" id="mp4-quality-pills">
+            <button class="theme-pill" data-quality="360p"><span>360p</span><span class="pill-sub">极速轻量</span></button>
+            <button class="theme-pill" data-quality="480p"><span>480p</span><span class="pill-sub">标清</span></button>
+            <button class="theme-pill active" data-quality="720p"><span>720p</span><span class="pill-sub">高清推荐</span></button>
+            <button class="theme-pill" data-quality="1080p"><span>1080p</span><span class="pill-sub">全高清</span></button>
+            <button class="theme-pill" data-quality="2K"><span>2K</span><span class="pill-sub">1440p</span></button>
+            <button class="theme-pill" data-quality="4K"><span>4K</span><span class="pill-sub">2160p</span></button>
           </div>
         </div>
         <div class="codec-badge" id="mp4-codec-badge">正在检测浏览器视频编码能力…</div>
@@ -2038,7 +2066,7 @@
   (function () {
     'use strict';
 
-    const EDITION = 'web'; // unified responsive Cloudflare Pages web edition
+    const EDITION = 'web'; // 'web' | 'desktop' | 'mobile'
     const CLEAN_HTML_SNAPSHOT = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
     const BASE_HTML_BYTES = CLEAN_HTML_SNAPSHOT.replace(
       /(<script id="aurora-preset-data" type="application\/json">)[\s\S]*?(<\/script>)/,
@@ -2048,11 +2076,13 @@
     const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const IS_TOUCH_MOBILE_UA = IS_IOS || /Android|Mobile|HarmonyOS/i.test(navigator.userAgent);
-    const IS_MOBILE = IS_TOUCH_MOBILE_UA || window.innerWidth <= 768;
+    const IS_MOBILE = EDITION === 'mobile' || (EDITION === 'web' && (IS_TOUCH_MOBILE_UA || window.innerWidth <= 768)) || (EDITION === 'desktop' && IS_TOUCH_MOBILE_UA);
     const IS_INAPP_BROWSER = /MicroMessenger|xhsminiapp|RedNote|discover\/|QQ\/|Weibo|Aweme|BytedanceWebview/i.test(navigator.userAgent);
 
     function syncResponsiveLayout() {
-      const narrow = IS_TOUCH_MOBILE_UA || window.innerWidth <= 768;
+      const narrow = EDITION === 'mobile'
+        ? true
+        : (EDITION === 'desktop' ? window.innerWidth <= 680 : (IS_TOUCH_MOBILE_UA || window.innerWidth <= 768));
       document.body.classList.toggle('mobile-edition', narrow);
       document.body.classList.toggle('desktop-edition', !narrow);
     }
@@ -2797,7 +2827,7 @@
       else sz *= (0.85 + 0.30 * tw);
 
       float pt = (sz * uViewH * uDpr * 0.0102) / max(1.2, clip.w);
-      gl_PointSize = vis < 0.01 ? 0.0 : clamp(pt, 1.15 * uDpr, 36.0 * uDpr);
+      gl_PointSize = vis < 0.01 ? 0.0 : clamp(pt, 1.15 * uDpr, max(36.0 * uDpr, uViewH * 0.04));
     }`;
 
     const TREE_PARTICLE_FS = `#version 300 es
@@ -3814,11 +3844,43 @@
       rebuildRenderTargets();
     }
 
-    const RES_PRESETS = {
-      portrait: { w: 720, h: 1280, label: '720×1280（9:16 竖屏）', fileTag: '竖屏视频' },
-      hd:       { w: 1280, h: 720, label: '1280×720（16:9 流畅）', fileTag: '横屏视频' },
-      fhd:      { w: 1920, h: 1080, label: '1920×1080（16:9 超清）', fileTag: '超清视频' }
+    const VIDEO_RATIO_MAP = {
+      '9:16': { rw: 9,  rh: 16, tag: '竖屏', fileTag: '9x16' },
+      '16:9': { rw: 16, rh: 9,  tag: '横屏', fileTag: '16x9' },
+      '3:4':  { rw: 3,  rh: 4,  tag: '竖图', fileTag: '3x4'  },
+      '1:1':  { rw: 1,  rh: 1,  tag: '方形', fileTag: '1x1'  }
     };
+
+    const VIDEO_QUALITY_MAP = {
+      '360p':  { shortEdge: 360,  bps: 1500000,  heavy: false },
+      '480p':  { shortEdge: 480,  bps: 2600000,  heavy: false },
+      '720p':  { shortEdge: 720,  bps: 5500000,  heavy: false },
+      '1080p': { shortEdge: 1080, bps: 9000000,  heavy: false },
+      '2K':    { shortEdge: 1440, bps: 14000000, heavy: true  },
+      '4K':    { shortEdge: 2160, bps: 22000000, heavy: true  }
+    };
+
+    function getVideoExportSpec() {
+      const r = VIDEO_RATIO_MAP[videoRec.aspectRatio] || VIDEO_RATIO_MAP['16:9'];
+      const q = VIDEO_QUALITY_MAP[videoRec.quality] || VIDEO_QUALITY_MAP['720p'];
+      let w, h;
+      if (r.rw >= r.rh) {
+        h = q.shortEdge;
+        w = Math.round((h * r.rw / r.rh) / 2) * 2;
+      } else {
+        w = q.shortEdge;
+        h = Math.round((w * r.rh / r.rw) / 2) * 2;
+      }
+      return {
+        w, h,
+        bps: q.bps,
+        heavy: q.heavy,
+        ratio: videoRec.aspectRatio,
+        quality: videoRec.quality,
+        label: `${w}×${h}（${videoRec.aspectRatio} · ${videoRec.quality}）`,
+        fileTag: `${r.fileTag}_${videoRec.quality}`
+      };
+    }
 
     const videoRec = {
       active: false,
@@ -3830,7 +3892,8 @@
       baseYaw: 0.28,
       width: IS_MOBILE ? 720 : 1280,
       height: IS_MOBILE ? 1280 : 720,
-      resMode: IS_MOBILE ? 'portrait' : 'hd',
+      aspectRatio: (EDITION === 'mobile' || (EDITION === 'web' && IS_MOBILE)) ? '9:16' : '16:9',
+      quality: '720p',
       canvas: null,
       ctx: null,
       recorder: null,
@@ -4026,7 +4089,8 @@
           cam.yaw = cam.targetYaw = videoRec.baseYaw + videoRec.introDur * 0.08 + smoothU * Math.PI * 2.0;
         }
         cam.pitch = cam.targetPitch = 0.12;
-        cam.dist = cam.targetDist = videoRec.width < videoRec.height ? 25.2 : 21.8;
+        const recAspect = videoRec.width / Math.max(1, videoRec.height);
+        cam.dist = cam.targetDist = recAspect < 0.65 ? 25.2 : (recAspect < 0.9 ? 23.8 : (recAspect < 1.2 ? 22.8 : 21.8));
 
         // Gentle studio audio fade-out in final 1.2s
         if (audioCtx && recMasterGain && rt > videoRec.duration - 1.3) {
@@ -4366,7 +4430,8 @@
         const titleAlpha = Math.min(1, Math.max(0, (state.introT - 11.8) / 1.8));
         if (titleAlpha > 0.01) {
           const txt = (config.title || 'Merry Christmas').trim() || 'Merry Christmas';
-          const fontPx = Math.round(Math.min(rw, rh) * (rw < rh ? 0.072 : 0.068));
+          const fontScale = rw < rh ? 0.072 : (rw === rh ? 0.062 : 0.068);
+          const fontPx = Math.max(18, Math.round(Math.min(rw, rh) * fontScale));
           rc.save();
           rc.globalAlpha = titleAlpha;
           rc.font = `italic 600 ${fontPx}px "Snell Roundhand", "Brush Script MT", Georgia, "Times New Roman", serif`;
@@ -4569,7 +4634,8 @@
     // =========================================================================
     // 7. 6-Song Multi-Voice Web Audio Studio Engine + Local MP3 Support
     // =========================================================================
-    let musicPlaying = false;
+    let musicPlaying = true;
+    let musicPendingUnlock = false;
     let customAudioEl = null;
     let customMusicDataUrl = PRESET.embeddedMusic || null;
     let customMusicName = PRESET.embeddedMusicName || null;
@@ -4822,23 +4888,72 @@
       document.getElementById('music-now-chip').textContent = (musicPlaying ? '♪ ' : '🎵 ') + getCurrentTrackDisplay();
     }
 
+    function startActiveMusicSource(isAutoStart = false) {
+      if (!musicPlaying) return;
+      if (customAudioEl) {
+        if (synthTimer) { clearTimeout(synthTimer); synthTimer = null; }
+        if (customAudioEl._busConnected && audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        const p = customAudioEl.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            musicPendingUnlock = false;
+            updateMusicUI();
+            renderMusicList();
+          }).catch(() => {
+            if (isAutoStart) {
+              musicPendingUnlock = true;
+            } else {
+              musicPlaying = false;
+              musicPendingUnlock = false;
+              updateMusicUI();
+              renderMusicList();
+              showToast('请再点一次播放音乐');
+            }
+          });
+        }
+      } else {
+        initAudioEngine();
+        if (audioCtx.state === 'running') {
+          musicPendingUnlock = false;
+          if (synthTimer) clearTimeout(synthTimer);
+          scheduleNextNote();
+        } else {
+          musicPendingUnlock = true;
+          audioCtx.resume().then(() => {
+            if (musicPlaying && !customAudioEl && audioCtx && audioCtx.state === 'running' && musicPendingUnlock) {
+              musicPendingUnlock = false;
+              if (synthTimer) clearTimeout(synthTimer);
+              scheduleNextNote();
+              updateMusicUI();
+              renderMusicList();
+            }
+          }).catch(() => {});
+        }
+      }
+    }
+
+    function unlockDefaultMusicOnFirstGesture(ev) {
+      if (!musicPlaying || !musicPendingUnlock) return;
+      if (ev && ev.target && ev.target.closest && ev.target.closest('#btn-music, #btn-music-playtoggle')) return;
+      startActiveMusicSource(false);
+    }
+
+    ['pointerdown', 'touchstart', 'mousedown', 'keydown'].forEach((evt) => {
+      window.addEventListener(evt, unlockDefaultMusicOnFirstGesture, { capture: true, passive: true });
+    });
+
     function toggleMusic(forcePlay = null) {
       musicPlaying = forcePlay === null ? !musicPlaying : forcePlay;
       updateMusicUI();
       if (musicPlaying) {
-        if (customAudioEl) {
-          if (synthTimer) clearTimeout(synthTimer);
-          if (customAudioEl._busConnected && audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-          customAudioEl.play().catch(() => { musicPlaying = false; updateMusicUI(); showToast('请再点一次播放音乐'); });
-        } else {
-          initAudioEngine();
-          if (audioCtx.state === 'suspended') audioCtx.resume();
-          if (synthTimer) clearTimeout(synthTimer);
-          scheduleNextNote();
-        }
+        musicPendingUnlock = false;
+        startActiveMusicSource(false);
         showToast('♪ 正在播放：' + getCurrentTrackDisplay());
       } else {
-        if (synthTimer) clearTimeout(synthTimer);
+        musicPendingUnlock = false;
+        if (synthTimer) { clearTimeout(synthTimer); synthTimer = null; }
         if (customAudioEl) customAudioEl.pause();
         showToast('🔇 音乐已暂停');
       }
@@ -5429,7 +5544,7 @@
     function buildCustomShareUrl() {
       const base = (location.protocol === 'http:' || location.protocol === 'https:')
         ? (location.origin + location.pathname)
-        : 'https://your-domain.com/';
+        : 'https://triton09.github.io/3D-photo-aurora-Christmas-tree/';
       const params = new URLSearchParams();
       params.set('name', (config.title || 'Merry Christmas').trim() || 'Merry Christmas');
       params.set('theme', config.auroraTheme || 'ice');
@@ -5445,9 +5560,6 @@
 
     async function copyCustomShareUrl() {
       const url = buildCustomShareUrl();
-      if (location.protocol !== 'http:' && location.protocol !== 'https:') {
-        showToast('请先将网页部署到线上域名后，再复制发给好友');
-      }
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(url);
@@ -5497,16 +5609,19 @@
 
     function makeExportFileName(ext = 'html') {
       const now = new Date();
-      const preset = RES_PRESETS[videoRec.resMode] || RES_PRESETS.hd;
+      const spec = getVideoExportSpec();
       const stamp = `${now.getMonth() + 1}${pad2(now.getDate())}_${pad2(now.getHours())}${pad2(now.getMinutes())}`;
       return ext === 'html'
         ? `星尘极光圣诞树_纯净分享版_${stamp}.html`
-        : `星尘极光圣诞树_${preset.fileTag}_${stamp}.${ext}`;
+        : `星尘极光圣诞树_${spec.fileTag}_${stamp}.${ext}`;
     }
 
-    function syncMp4ResPills() {
-      document.querySelectorAll('#mp4-res-pills .theme-pill').forEach((b) => {
-        b.classList.toggle('active', b.dataset.res === videoRec.resMode);
+    function syncMp4ExportPills() {
+      document.querySelectorAll('#mp4-ratio-pills .theme-pill').forEach((b) => {
+        b.classList.toggle('active', b.dataset.ratio === videoRec.aspectRatio);
+      });
+      document.querySelectorAll('#mp4-quality-pills .theme-pill').forEach((b) => {
+        b.classList.toggle('active', b.dataset.quality === videoRec.quality);
       });
     }
 
@@ -5532,18 +5647,19 @@
 
     function updateMp4CodecBadge() {
       const badge = document.getElementById('mp4-codec-badge');
-      const preset = RES_PRESETS[videoRec.resMode] || RES_PRESETS.hd;
+      const spec = getVideoExportSpec();
       const fmt = pickSupportedVideoFormat();
-      const dimLabel = preset.label;
+      const dimLabel = spec.label;
+      const perfHint = spec.heavy ? '（2K/4K 较吃显卡，手机如卡顿可改选 1080p/720p）' : '';
       if (!fmt) {
         badge.className = 'codec-badge warn';
         badge.textContent = '⚠ 当前浏览器不支持网页直接录屏（如微信/小红书内置浏览器），请点击右上角用 Safari / Chrome / Edge 打开即可导出 MP4。';
       } else if (fmt.ext === 'mp4') {
         badge.className = 'codec-badge';
-        badge.textContent = `✓ 支持${fmt.label}直接保存 · 规格 ${dimLabel} · 含声音`;
+        badge.textContent = `✓ 支持${fmt.label}直接保存 · 规格 ${dimLabel} · 含声音${perfHint}`;
       } else {
         badge.className = 'codec-badge warn';
-        badge.textContent = `当前浏览器暂不支持原生 MP4 编码，将导出 ${fmt.label}（${dimLabel}）；使用最新版 Chrome / Edge / Safari 可直接保存 MP4。`;
+        badge.textContent = `当前浏览器暂不支持原生 MP4 编码，将导出 ${fmt.label}（${dimLabel}）${perfHint}；使用最新版 Chrome / Edge / Safari 可直接保存 MP4。`;
       }
     }
 
@@ -5559,9 +5675,9 @@
       clearFocusPhoto();
       if (state.handActive) stopGestureControl();
 
-      const preset = RES_PRESETS[videoRec.resMode] || RES_PRESETS.hd;
-      const recW = preset.w;
-      const recH = preset.h;
+      const spec = getVideoExportSpec();
+      const recW = spec.w;
+      const recH = spec.h;
 
       videoRec.width = recW;
       videoRec.height = recH;
@@ -5581,9 +5697,13 @@
       magicBursts.length = 0;
       fxCtx.clearRect(0, 0, viewW, viewH);
 
-      // Resize WebGL render targets cleanly to exact video dimensions
-      viewW = recW; viewH = recH; dpr = 1;
-      glCanvas.width = recW; glCanvas.height = recH;
+      // Resize WebGL render targets cleanly to exact video dimensions (safely clamped to GPU MAX_TEXTURE_SIZE for 4K!)
+      const maxGl = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096, gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) || 4096);
+      const glScale = Math.min(1, maxGl / Math.max(recW, recH));
+      const glW = Math.max(64, Math.floor((recW * glScale) / 2) * 2);
+      const glH = Math.max(64, Math.floor((recH * glScale) / 2) * 2);
+      viewW = glW; viewH = glH; dpr = 1;
+      glCanvas.width = glW; glCanvas.height = glH;
       rebuildRenderTargets();
 
       // Prepare clean audio stream from Web Audio master bus (synth OR imported MP3)
@@ -5596,14 +5716,16 @@
 
       if (customAudioEl) {
         connectCustomAudioToBus();
-        if (synthTimer) clearTimeout(synthTimer);
+        if (synthTimer) { clearTimeout(synthTimer); synthTimer = null; }
         customAudioEl.currentTime = 0;
         musicPlaying = true;
+        musicPendingUnlock = false;
         customAudioEl.play().catch(() => {});
       } else {
-        if (synthTimer) clearTimeout(synthTimer);
+        if (synthTimer) { clearTimeout(synthTimer); synthTimer = null; }
         stepIdx = 0;
         musicPlaying = true;
+        musicPendingUnlock = false;
         scheduleNextNote();
       }
       updateMusicUI();
@@ -5623,7 +5745,7 @@
       }
       const combined = new MediaStream(tracks);
 
-      const recOpts = { videoBitsPerSecond: recW >= 1920 ? 8000000 : 5500000, audioBitsPerSecond: 128000 };
+      const recOpts = { videoBitsPerSecond: spec.bps, audioBitsPerSecond: 128000 };
       if (fmt.mime) recOpts.mimeType = fmt.mime;
 
       let recorder;
@@ -5789,10 +5911,18 @@
         });
       });
 
-      document.querySelectorAll('#mp4-res-pills .theme-pill').forEach((btn) => {
+      document.querySelectorAll('#mp4-ratio-pills .theme-pill').forEach((btn) => {
         btn.addEventListener('click', () => {
-          videoRec.resMode = btn.dataset.res;
-          syncMp4ResPills();
+          videoRec.aspectRatio = btn.dataset.ratio;
+          syncMp4ExportPills();
+          updateMp4CodecBadge();
+        });
+      });
+
+      document.querySelectorAll('#mp4-quality-pills .theme-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          videoRec.quality = btn.dataset.quality;
+          syncMp4ExportPills();
           updateMp4CodecBadge();
         });
       });
@@ -5904,7 +6034,7 @@
     async function bootstrap() {
       applyConfigToUI();
       bindEvents();
-      syncMp4ResPills();
+      syncMp4ExportPills();
       updateMp4CodecBadge();
       updateShareUrlField();
       if (IS_INAPP_BROWSER && !IS_SHARE_MODE) {
@@ -5916,9 +6046,11 @@
       renderAlbumGrid();
       updateSceneStatusUI();
       updateMusicUI();
+      // Music ON by default (attempts immediate autoplay; unlocks seamlessly on first touch/click if browser blocks autoplay)
+      startActiveMusicSource(true);
       if (IS_SHARE_MODE) {
         setTimeout(() => {
-          if (!musicPlaying && !state.handActive) showToast('轻触右上角 🎵 开启音乐 · ✋ 开启手势控制');
+          if (musicPlaying && musicPendingUnlock) showToast('轻触画面任意位置即可发声 · 右上角 🎵 可开关音乐 · ✋ 开启手势');
         }, 1600);
       }
       requestAnimationFrame(renderFrame);
