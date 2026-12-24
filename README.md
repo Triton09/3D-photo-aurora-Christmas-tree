@@ -4,7 +4,6 @@
 
 ## 在线体验
 - **GitHub Pages**：https://triton09.github.io/3D-photo-aurora-Christmas-tree/
-- **Cloudflare Pages**：https://aurora-tree-ac0.pages.dev/
 - **纯净分享模式示例**：?name=圣诞快乐&theme=rose&music=christmas_star&share=1
 
 ## 核心功能
