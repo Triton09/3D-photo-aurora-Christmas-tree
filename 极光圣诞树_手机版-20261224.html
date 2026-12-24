@@ -152,6 +152,57 @@
       -webkit-backdrop-filter: blur(10px);
     }
 
+    /* Soft Synced Lyric Caption floating gently above Merry Christmas */
+    .stage-lyric {
+      position: fixed;
+      left: 50%;
+      bottom: 144px;
+      transform: translateX(-50%) translateY(6px);
+      z-index: 8;
+      pointer-events: none;
+      text-align: center;
+      max-width: min(86vw, 680px);
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: rgba(4, 12, 24, 0.34);
+      border: 1px solid rgba(255, 224, 150, 0.16);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font-family: "Georgia", "Palatino Linotype", "PingFang SC", serif;
+      font-style: italic;
+      font-size: clamp(12.5px, 1.55vw, 15.5px);
+      letter-spacing: 0.04em;
+      color: rgba(255, 244, 214, 0.90);
+      text-shadow: 0 0 12px rgba(255, 207, 102, 0.48), 0 1px 6px rgba(0, 0, 0, 0.8);
+      opacity: 0;
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    .stage-lyric.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .stage-lyric.hidden-mode {
+      opacity: 0 !important;
+      transform: translateX(-50%) translateY(8px) !important;
+    }
+
+    body.mobile-edition .stage-lyric {
+      bottom: calc(136px + env(safe-area-inset-bottom, 0px));
+      font-size: 12.5px;
+      max-width: 90vw;
+    }
+
+    body.share-mode .stage-lyric {
+      bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    body.recording-video .stage-lyric {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
     /* Cinematic Cursive Caption at Lower Front of Tree (matching reference reveal!) */
     .stage-script {
       position: fixed;
@@ -1626,7 +1677,8 @@
   <script id="aurora-preset-data" type="application/json">{
     "title": "Merry Christmas",
     "auroraTheme": "ice",
-    "musicTrack": "all_i_want",
+    "musicTrack": "jingle_bells",
+    "showLyrics": true,
     "shareMode": false,
     "embeddedPhotos": null,
     "embeddedMusic": null,
@@ -1636,6 +1688,9 @@
   <canvas id="gl-canvas"></canvas>
   <canvas id="fx-canvas"></canvas>
   <div id="hand-cursor"></div>
+
+  <!-- Soft Synced Lyric Caption -->
+  <div class="stage-lyric" id="stage-lyric"></div>
 
   <!-- Stage Script Reveal (fades in at finale of intro choreography, hides during expanded vortex/photo focus) -->
   <div class="stage-script" id="stage-script">
@@ -1648,7 +1703,7 @@
         <span class="flake">❄</span>
         <span>星尘极光圣诞树 · AURORA NOËL</span>
       </div>
-      <div class="edition-chip" id="music-now-chip">🎵 All I Want for Christmas Is You</div>
+      <div class="edition-chip" id="music-now-chip">🎵 Jingle Bells（圣诞铃铛版）</div>
     </div>
 
     <div class="top-right">
@@ -1841,7 +1896,7 @@
     </div>
   </aside>
 
-  <!-- Drawer 2: 6-Song Christmas Music Radio + Local MP3 -->
+  <!-- Drawer 2: 6-Song Open-Source Studio Christmas Music Radio + Local MP3 -->
   <aside class="drawer" id="drawer-music" aria-label="音乐选曲">
     <div class="sheet-handle"></div>
     <div class="drawer-header">
@@ -1850,13 +1905,14 @@
     </div>
     <div class="drawer-body">
       <p class="drawer-note">
-        内置 6 首经典圣诞与冬日曲目的多声部编曲（离线即播），也可导入本地 MP3。选好的曲目会在「导出」时一并写入独立 HTML 中。
+        内置 6 首经核验的 <strong>Public Domain / CC BY 3.0</strong> 真实录音棚圣诞曲目（含真人男声演唱、天使合唱、经典铃铛与电影钢琴，支持同步歌词），也可导入本地 MP3。
       </p>
       <div class="music-list" id="music-list"></div>
+      <button class="btn-secondary" id="btn-toggle-lyrics">✨ 画面同步歌词：已开启</button>
       <div class="divider"></div>
       <input type="file" id="music-file-input" accept="audio/*" hidden />
       <button class="btn-secondary" id="btn-upload-music">🎵 导入本地原版 MP3 / 音频文件</button>
-      <button class="btn-secondary" id="btn-reset-music" style="display:none;">切回内置编曲播放</button>
+      <button class="btn-secondary" id="btn-reset-music" style="display:none;">切回内置电台曲目</button>
     </div>
     <div class="drawer-footer">
       <button class="btn-primary" id="btn-music-playtoggle">▶ 播放 / 暂停当前曲目</button>
@@ -2187,19 +2243,113 @@
     };
 
     const TRACK_CATALOG = [
-      { id: 'all_i_want', title: 'All I Want for Christmas Is You', artist: 'Mariah Carey', tag: '欢快铃音' },
-      { id: 'last_christmas', title: 'Last Christmas', artist: 'Wham!', tag: '浪漫复古' },
-      { id: 'jingle_bell_rock', title: 'Jingle Bell Rock', artist: 'Bobby Helms', tag: '摇摆爵士' },
-      { id: 'let_it_snow', title: 'Let It Snow, Let It Snow, Let It Snow', artist: 'Dean Martin', tag: '暖炉钢琴' },
-      { id: 'christmas_star', title: '《圣诞星》', artist: '周杰伦', tag: '抒情星光' },
-      { id: 'every_summertime', title: 'Every Summertime', artist: 'NIKI', tag: '梦幻电钢' }
+      {
+        id: 'jingle_bells',
+        title: 'Jingle Bells（圣诞铃铛版）',
+        artist: 'Kevin MacLeod · CC BY 3.0',
+        tag: '经典欢快',
+        file: 'jingle_bells.mp3',
+        lyrics: [
+          [0.2,  'Jingle bells, jingle bells, jingle all the way!'],
+          [4.0,  'Dashing through the snow, in a one-horse open sleigh'],
+          [7.8,  "O'er the fields we go, laughing all the way"],
+          [11.6, 'Bells on bobtail ring, making spirits bright'],
+          [15.4, 'What fun it is to ride and sing a sleighing song tonight!'],
+          [19.3, 'Jingle bells, jingle bells, jingle all the way!'],
+          [23.3, 'Oh, what fun it is to ride in a one-horse open sleigh!'],
+          [27.2, 'Jingle bells, jingle bells, jingle all the way!'],
+          [31.2, 'Oh, what fun it is to ride in a one-horse open sleigh!'],
+          [35.4, 'Dashing through the snow, in a one-horse open sleigh'],
+          [42.8, 'Bells on bobtail ring, making spirits bright'],
+          [50.6, 'Jingle bells, jingle bells, jingle all the way!'],
+          [58.4, 'Oh, what fun it is to ride in a one-horse open sleigh!'],
+          [66.5, 'Making spirits bright · Merry Christmas!']
+        ]
+      },
+      {
+        id: 'christmas_back_home',
+        title: 'Christmas Back Home（真人演唱）',
+        artist: 'USAF Wild Blue Country · Public Domain',
+        tag: '真人男声',
+        file: 'christmas_back_home.mp3',
+        lyrics: [
+          [12.4, "It's a bright December morning, the air is clear and cold"],
+          [18.8, 'I throw my things into the car, head out on the road'],
+          [25.2, "A few more hours of highway won't seem that long to me"],
+          [31.4, "It's Christmas time, and there's just one place I wanna be"],
+          [37.8, 'Christmas back home, you can always hear the same old Christmas songs'],
+          [44.4, 'There by the fire, I play my guitar, and the kids all sing along'],
+          [50.8, "Another year's through, we sit up and talk about the good times and the bad"],
+          [57.8, 'But the one real day of peace I can say I had, was Christmas back home'],
+          [76.8, 'The room is always warm, filled with friends and family'],
+          [82.8, 'Christmas lights, good things to eat, presents by the tree'],
+          [89.4, 'The world outside just stops, as all our troubles slip away'],
+          [95.4, 'As we celebrate the greatest gift that was given on this day'],
+          [101.8, 'Christmas back home, you can always hear the same old Christmas songs'],
+          [108.4, 'There by the fire, I play my guitar, and the kids all sing along'],
+          [114.8, "Another year's through, we sit up and talk about the good times and the bad"],
+          [121.4, 'But the one real day of peace I can say I had, was Christmas back home'],
+          [152.4, "There's people all around the world who won't make it home this year"],
+          [158.4, "The ones who keep our country safe will miss this season's cheer"],
+          [164.4, "They'll wait for every package, reread each Christmas card"],
+          [170.8, "If they know our prayers are with them, it won't make the night so hard"],
+          [177.8, 'When they dream about Christmas back home'],
+          [182.8, 'You can always hear the same old Christmas songs'],
+          [187.0, 'There by the fire, I play my guitar, and the kids all sing along'],
+          [193.4, "Another year's through, we sit up and talk about the good times and the bad"],
+          [199.8, 'But the one real day of peace I can say I had, was Christmas back home']
+        ]
+      },
+      {
+        id: 'silent_night_choir',
+        title: 'Silent Night（天使人声合唱）',
+        artist: 'USAF Singing Sergeants · Public Domain',
+        tag: '天籁合唱',
+        file: 'silent_night_choir.mp3',
+        lyrics: [
+          [21.0, 'Silent night, holy night'],
+          [34.0, 'All is calm, all is bright'],
+          [47.5, 'Round yon virgin, mother and child'],
+          [60.5, 'Holy infant, so tender and mild'],
+          [73.8, 'Sleep in heavenly peace'],
+          [87.0, 'Sleep in heavenly peace'],
+          [107.8, 'Silent night, holy night'],
+          [117.8, 'Shepherds quake at the sight'],
+          [127.8, 'Glories stream from heaven afar'],
+          [138.8, 'Heavenly hosts sing Alleluia'],
+          [149.0, 'Christ the Savior is born'],
+          [164.0, 'Christ the Savior is born']
+        ]
+      },
+      {
+        id: 'the_first_noel',
+        title: 'The First Noel（电影钢琴）',
+        artist: 'USAF Starlifter · Public Domain',
+        tag: '唯美钢琴',
+        file: 'the_first_noel.mp3'
+      },
+      {
+        id: 'jingle_bells_guitar',
+        title: 'Jingle Bells（2020 原声吉他）',
+        artist: 'USAF Starlifter · Public Domain',
+        tag: '原声吉他',
+        file: 'jingle_bells_guitar.mp3'
+      },
+      {
+        id: 'we_wish_you',
+        title: 'We Wish You a Merry Christmas',
+        artist: 'USAF Starlifter · Public Domain',
+        tag: '温馨指弹',
+        file: 'we_wish_you.mp3'
+      }
     ];
 
     const config = Object.assign(
       {
         title: PRESET.title || 'Merry Christmas',
         auroraTheme: PRESET.auroraTheme || 'ice',
-        musicTrack: PRESET.musicTrack || 'all_i_want'
+        musicTrack: PRESET.musicTrack || 'jingle_bells',
+        showLyrics: PRESET.showLyrics !== false
       },
       (() => {
         if (Array.isArray(PRESET.embeddedPhotos)) return {};
@@ -2209,6 +2359,11 @@
         } catch (e) { return {}; }
       })()
     );
+
+    if (!TRACK_CATALOG.some((t) => t.id === config.musicTrack)) {
+      config.musicTrack = 'jingle_bells';
+    }
+    if (typeof config.showLyrics !== 'boolean') config.showLyrics = true;
 
     // URL query param customization (?name=...&theme=rose&music=christmas_star&share=1)
     try {
@@ -4454,11 +4609,28 @@
           rc.fillText(txt, rw * 0.5, ty);
           rc.restore();
         }
+        // Soft synced lyrics inside 27s MP4 video when enabled on a lyric track
+        const recLyric = getActiveLyricText();
+        if (recLyric) {
+          const lPx = Math.max(12, Math.round(Math.min(rw, rh) * (rw < rh ? 0.024 : 0.022)));
+          const ly = rh - Math.round(rh * (rw < rh ? 0.148 : 0.168));
+          rc.save();
+          rc.globalAlpha = 0.90;
+          rc.font = `italic 500 ${lPx}px Georgia, "Palatino Linotype", "PingFang SC", serif`;
+          rc.textAlign = 'center';
+          rc.textBaseline = 'middle';
+          rc.shadowColor = 'rgba(0, 0, 0, 0.85)';
+          rc.shadowBlur = Math.round(lPx * 0.55);
+          rc.fillStyle = '#fff5d8';
+          rc.fillText(recLyric, rw * 0.5, ly);
+          rc.restore();
+        }
         if (state.introT >= videoRec.duration) {
           finishVideoExport(false);
         }
       }
 
+      updateStageLyricUI();
       updateClickBursts();
     }
 
@@ -4636,10 +4808,78 @@
     // =========================================================================
     let musicPlaying = true;
     let musicPendingUnlock = false;
+    let useOfflineSynthFallback = false;
     let customAudioEl = null;
     let customMusicDataUrl = PRESET.embeddedMusic || null;
     let customMusicName = PRESET.embeddedMusicName || null;
     let audioCtx = null, masterBus = null, recMasterGain = null, audioDest = null, delayL = null, delayR = null, synthTimer = null, stepIdx = 0;
+
+    const AUDIO_REMOTE_BASE = 'https://triton09.github.io/3D-photo-aurora-Christmas-tree/audio/';
+    function getTrackAudioUrl(file) {
+      if (location.protocol === 'http:' || location.protocol === 'https:') {
+        return new URL('audio/' + file, location.href).href;
+      }
+      return AUDIO_REMOTE_BASE + file;
+    }
+
+    const trackAudioEl = new Audio();
+    trackAudioEl.crossOrigin = 'anonymous';
+    trackAudioEl.loop = true;
+    trackAudioEl.preload = 'auto';
+    trackAudioEl.volume = 0.78;
+    let loadedTrackId = null;
+
+    trackAudioEl.addEventListener('error', () => {
+      if (!customAudioEl && musicPlaying && !useOfflineSynthFallback) {
+        useOfflineSynthFallback = true;
+        showToast('当前离线环境未连网，已自动切至内置轻音乐播放');
+        startActiveMusicSource(false);
+      }
+    });
+
+    function ensureTrackAudioLoaded(resetTime = false) {
+      const tr = TRACK_CATALOG.find((t) => t.id === config.musicTrack) || TRACK_CATALOG[0];
+      if (loadedTrackId !== tr.id) {
+        useOfflineSynthFallback = false;
+        loadedTrackId = tr.id;
+        trackAudioEl.src = getTrackAudioUrl(tr.file);
+        try { trackAudioEl.load(); } catch (e) {}
+      } else if (resetTime) {
+        try { trackAudioEl.currentTime = 0; } catch (e) {}
+      }
+      return tr;
+    }
+
+    let lastRenderedLyric = '';
+    function getActiveLyricText() {
+      if (config.showLyrics === false || customAudioEl || useOfflineSynthFallback || !musicPlaying || musicPendingUnlock) return '';
+      const tr = TRACK_CATALOG.find((t) => t.id === config.musicTrack);
+      if (!tr || !tr.lyrics || !tr.lyrics.length) return '';
+      const t = videoRec.active ? state.introT : (trackAudioEl.currentTime || 0);
+      let line = '';
+      for (let i = 0; i < tr.lyrics.length; i++) {
+        if (t >= tr.lyrics[i][0]) line = tr.lyrics[i][1];
+        else break;
+      }
+      return line;
+    }
+
+    function updateStageLyricUI() {
+      const el = document.getElementById('stage-lyric');
+      if (!el) return;
+      const hideMode = !!state.focusedPhotoId || state.morphTarget > 0.5 || videoRec.active;
+      el.classList.toggle('hidden-mode', hideMode);
+      const line = hideMode ? '' : getActiveLyricText();
+      if (line !== lastRenderedLyric) {
+        lastRenderedLyric = line;
+        if (line) {
+          el.textContent = '♪  ' + line;
+          el.classList.add('visible');
+        } else {
+          el.classList.remove('visible');
+        }
+      }
+    }
 
     const NOTES = {
       C3:130.81, D3:146.83, Eb3:155.56, E3:164.81, F3:174.61, Fs3:185.00, G3:196.00, Ab3:207.65, A3:220.00, Bb3:233.08, B3:246.94,
@@ -4759,14 +4999,14 @@
       } catch (e) { audioDest = null; }
     }
 
-    function connectCustomAudioToBus() {
-      if (!customAudioEl) return;
+    function connectAudioElToBus(el) {
+      if (!el) return;
       initAudioEngine();
-      if (!customAudioEl._busConnected) {
+      if (!el._busConnected) {
         try {
-          const src = audioCtx.createMediaElementSource(customAudioEl);
+          const src = audioCtx.createMediaElementSource(el);
           src.connect(recMasterGain);
-          customAudioEl._busConnected = true;
+          el._busConnected = true;
         } catch (e) {}
       }
     }
@@ -4822,8 +5062,8 @@
     }
 
     function scheduleNextNote() {
-      if (!musicPlaying || customAudioEl) return;
-      const song = SONGS[config.musicTrack] || SONGS.all_i_want;
+      if (!musicPlaying || customAudioEl || !useOfflineSynthFallback) return;
+      const song = SONGS.jingle_bell_rock;
       const item = song.seq[stepIdx % song.seq.length];
       stepIdx++;
       const beatMs = 60000 / song.bpm;
@@ -4860,9 +5100,11 @@
         btn.addEventListener('click', () => {
           if (customAudioEl) { customAudioEl.pause(); customAudioEl = null; customMusicDataUrl = null; customMusicName = null; }
           config.musicTrack = tr.id;
+          useOfflineSynthFallback = false;
           stepIdx = 0;
           saveConfig();
           markPhotosModified();
+          ensureTrackAudioLoaded(true);
           toggleMusic(true);
           renderMusicList();
           updateMusicUI();
@@ -4870,11 +5112,14 @@
         list.appendChild(btn);
       });
       document.getElementById('btn-reset-music').style.display = customAudioEl ? 'inline-flex' : 'none';
+      const lyrBtn = document.getElementById('btn-toggle-lyrics');
+      if (lyrBtn) lyrBtn.textContent = config.showLyrics !== false ? '✨ 画面同步歌词：已开启' : '✨ 画面同步歌词：已关闭';
       document.getElementById('music-now-chip').textContent = (musicPlaying ? '♪ ' : '🎵 ') + getCurrentTrackDisplay();
     }
 
     function setupCustomAudio(src, label) {
       if (customAudioEl) { customAudioEl.pause(); customAudioEl = null; }
+      trackAudioEl.pause();
       customMusicDataUrl = src; customMusicName = label;
       customAudioEl = new Audio(src); customAudioEl.loop = true; customAudioEl.volume = 0.72;
       renderMusicList();
@@ -4890,12 +5135,14 @@
 
     function startActiveMusicSource(isAutoStart = false) {
       if (!musicPlaying) return;
-      if (customAudioEl) {
+      if (customAudioEl || !useOfflineSynthFallback) {
         if (synthTimer) { clearTimeout(synthTimer); synthTimer = null; }
-        if (customAudioEl._busConnected && audioCtx && audioCtx.state === 'suspended') {
+        const activeEl = customAudioEl || (ensureTrackAudioLoaded(false), trackAudioEl);
+        if (activeEl === customAudioEl) trackAudioEl.pause();
+        if (activeEl._busConnected && audioCtx && audioCtx.state === 'suspended') {
           audioCtx.resume().catch(() => {});
         }
-        const p = customAudioEl.play();
+        const p = activeEl.play();
         if (p && typeof p.then === 'function') {
           p.then(() => {
             musicPendingUnlock = false;
@@ -4922,7 +5169,7 @@
         } else {
           musicPendingUnlock = true;
           audioCtx.resume().then(() => {
-            if (musicPlaying && !customAudioEl && audioCtx && audioCtx.state === 'running' && musicPendingUnlock) {
+            if (musicPlaying && !customAudioEl && useOfflineSynthFallback && audioCtx && audioCtx.state === 'running' && musicPendingUnlock) {
               musicPendingUnlock = false;
               if (synthTimer) clearTimeout(synthTimer);
               scheduleNextNote();
@@ -4955,6 +5202,7 @@
         musicPendingUnlock = false;
         if (synthTimer) { clearTimeout(synthTimer); synthTimer = null; }
         if (customAudioEl) customAudioEl.pause();
+        trackAudioEl.pause();
         showToast('🔇 音乐已暂停');
       }
       renderMusicList();
@@ -5595,6 +5843,7 @@
         title: config.title,
         auroraTheme: config.auroraTheme,
         musicTrack: config.musicTrack,
+        showLyrics: config.showLyrics !== false,
         shareMode: true,
         embeddedPhotos: photos.map((p) => ({ id: p.id, name: p.name, dataUrl: p.dataUrl })),
         embeddedMusic: customMusicDataUrl && customMusicDataUrl.length < 18 * 1024 * 1024 ? customMusicDataUrl : null,
@@ -5714,13 +5963,15 @@
         recMasterGain.gain.setValueAtTime(1.0, audioCtx.currentTime);
       }
 
-      if (customAudioEl) {
-        connectCustomAudioToBus();
+      if (customAudioEl || !useOfflineSynthFallback) {
+        const recEl = customAudioEl || (ensureTrackAudioLoaded(false), trackAudioEl);
+        if (recEl === customAudioEl) trackAudioEl.pause();
+        connectAudioElToBus(recEl);
         if (synthTimer) { clearTimeout(synthTimer); synthTimer = null; }
-        customAudioEl.currentTime = 0;
+        try { recEl.currentTime = 0; } catch (e) {}
         musicPlaying = true;
         musicPendingUnlock = false;
-        customAudioEl.play().catch(() => {});
+        recEl.play().catch(() => {});
       } else {
         if (synthTimer) { clearTimeout(synthTimer); synthTimer = null; }
         stepIdx = 0;
@@ -5807,8 +6058,9 @@
       }
       if (!videoRec.wasPlayingBefore && musicPlaying) {
         musicPlaying = false;
-        if (synthTimer) clearTimeout(synthTimer);
+        if (synthTimer) { clearTimeout(synthTimer); synthTimer = null; }
         if (customAudioEl) customAudioEl.pause();
+        trackAudioEl.pause();
         updateMusicUI();
       }
       resizeAll();
@@ -6014,6 +6266,14 @@
         });
       });
 
+      document.getElementById('btn-toggle-lyrics').addEventListener('click', () => {
+        config.showLyrics = config.showLyrics === false;
+        saveConfig();
+        renderMusicList();
+        updateStageLyricUI();
+        showToast(config.showLyrics ? '✨ 已开启同步歌词显示' : '已关闭画面歌词');
+      });
+
       const musicInput = document.getElementById('music-file-input');
       document.getElementById('btn-upload-music').addEventListener('click', () => musicInput.click());
       musicInput.addEventListener('change', (e) => {
@@ -6026,8 +6286,10 @@
       document.getElementById('btn-reset-music').addEventListener('click', () => {
         if (customAudioEl) { customAudioEl.pause(); customAudioEl = null; }
         customMusicDataUrl = customMusicName = null;
+        useOfflineSynthFallback = false;
+        ensureTrackAudioLoaded(true);
         markPhotosModified(); renderMusicList();
-        if (musicPlaying) toggleMusic(true); else showToast('已切回内置圣诞音乐编曲');
+        if (musicPlaying) toggleMusic(true); else showToast('已切回内置圣诞电台曲目');
       });
     }
 
